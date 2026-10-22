@@ -12,28 +12,35 @@ const DEPTS = ['executive','design','engineering','art','uiux','audio']
 const TIMEZONES = ['PT (UTC-8)','MT (UTC-7)','CT (UTC-6)','ET (UTC-5)','GMT (UTC+0)','BST (UTC+1)','IST (UTC+5:30)','JST (UTC+9)','AEST (UTC+10)']
 const STATUSES = ['active','onboarding','on-leave','former']
 
-export default function ProfileModal({ member, avatarIdx = 0, onClose, onSave }) {
+export default function ProfileModal({ member, avatarIdx = 0, onClose, onSave, offboardingMode = false }) {
   const saved = getProfile(member.id)
-  const [editing, setEditing] = useState(false)
+  const [editing, setEditing] = useState(offboardingMode)
   const [form, setForm] = useState({
     role:         saved.role         ?? member.role    ?? '',
     dept:         saved.dept         ?? member.dept    ?? 'art',
     team:         saved.team         ?? member.team    ?? 'studio',
     location:     saved.location     ?? member.location ?? '',
     type:         saved.type         ?? member.type    ?? 'revenue-share',
-    memberStatus: saved.memberStatus ?? member.status  ?? 'active',
-    isCurrent:    saved.isCurrent    !== false,
+    memberStatus: offboardingMode ? 'former' : member.memberStatus ?? saved.memberStatus ?? member.status ?? 'active',
+    isCurrent:    offboardingMode ? false : member.isCurrent ?? saved.isCurrent ?? member.status !== 'former',
     timezone:     saved.timezone     ?? '',
-    email:        saved.email        ?? '',
-    discord:      saved.discord      ?? '',
+    email:        saved.email        ?? member.email ?? '',
+    discord:      saved.discord      ?? member.discord ?? '',
     startDate:    saved.startDate    ?? '',
     notes:        saved.notes        ?? '',
   })
   const set = (k, v) => setForm(p => ({ ...p, [k]: v }))
 
   const handleSave = () => {
-    saveProfile(member.id, { ...form })
-    onSave?.({ ...member, ...form, status: form.memberStatus })
+    const updated = {
+      ...member,
+      ...form,
+      memberStatus: offboardingMode ? 'former' : form.memberStatus,
+      isCurrent: offboardingMode ? false : form.isCurrent,
+      status: offboardingMode ? 'former' : form.memberStatus,
+    }
+    saveProfile(member.id, updated)
+    onSave?.(updated)
     setEditing(false)
   }
 
@@ -87,6 +94,11 @@ export default function ProfileModal({ member, avatarIdx = 0, onClose, onSave })
         ) : (
           <>
             <div className={styles.profileBody}>
+              {offboardingMode && (
+                <div className={styles.offboardingNotice}>
+                  Update any profile details you need to retain, then save to move this person to Former members. Their existing profile stays on file.
+                </div>
+              )}
               <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:12 }}>
                 <div className={styles.formRow}>
                   <label>Role / Title</label>
@@ -134,28 +146,32 @@ export default function ProfileModal({ member, avatarIdx = 0, onClose, onSave })
                   <label>Start Date</label>
                   <input type="date" value={form.startDate} onChange={e => set('startDate', e.target.value)} />
                 </div>
+                {!offboardingMode && (
+                  <div className={styles.formRow}>
+                    <label>Status</label>
+                    <select value={form.memberStatus} onChange={e => set('memberStatus', e.target.value)}>
+                      {STATUSES.map(s => (
+                        <option key={s} value={s}>
+                          {s === 'active' ? 'Active' : s === 'onboarding' ? 'Onboarding' : s === 'on-leave' ? 'On leave' : 'Former member'}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+              </div>
+              {!offboardingMode && (
                 <div className={styles.formRow}>
-                  <label>Status</label>
-                  <select value={form.memberStatus} onChange={e => set('memberStatus', e.target.value)}>
-                    {STATUSES.map(s => (
-                      <option key={s} value={s}>
-                        {s === 'active' ? 'Active' : s === 'onboarding' ? 'Onboarding' : s === 'on-leave' ? 'On leave' : 'Former member'}
-                      </option>
+                  <label>Current / Former Member</label>
+                  <div style={{ display:'flex', gap:16, marginTop:5 }}>
+                    {[true, false].map(v => (
+                      <label key={String(v)} style={{ display:'flex', gap:6, alignItems:'center', fontSize:13, cursor:'pointer' }}>
+                        <input type="radio" checked={form.isCurrent === v} onChange={() => set('isCurrent', v)} />
+                        {v ? 'Current member' : 'Former member'}
+                      </label>
                     ))}
-                  </select>
+                  </div>
                 </div>
-              </div>
-              <div className={styles.formRow}>
-                <label>Current / Former Member</label>
-                <div style={{ display:'flex', gap:16, marginTop:5 }}>
-                  {[true, false].map(v => (
-                    <label key={String(v)} style={{ display:'flex', gap:6, alignItems:'center', fontSize:13, cursor:'pointer' }}>
-                      <input type="radio" checked={form.isCurrent === v} onChange={() => set('isCurrent', v)} />
-                      {v ? 'Current member' : 'Former member'}
-                    </label>
-                  ))}
-                </div>
-              </div>
+              )}
               <div className={styles.formRow}>
                 <label>Notes</label>
                 <textarea

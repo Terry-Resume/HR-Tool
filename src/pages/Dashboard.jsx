@@ -1,14 +1,16 @@
 import { TEAM, COMPLIANCE_ITEMS, INTEGRATIONS, OPEN_ROLES } from '../data/studioData.js'
 import { PageHeader, PageContent, Card, CardHeader, MetricCard, Grid, Avatar, Tag, Button, EATrigger, StatusBadge } from '../components/UI.jsx'
+import { getTeamRoster } from '../data/profiles.js'
 import styles from './Pages.module.css'
 
 const AVATAR_COLORS = ['purple', 'teal', 'amber', 'coral', 'blue', 'purple', 'teal', 'amber']
 
 export default function Dashboard({ onNavigate }) {
+  const team = getTeamRoster(TEAM).filter(member => member.status !== 'former')
   const urgentCompliance = COMPLIANCE_ITEMS.filter(i => !i.done && i.priority === 'critical').length
   const highCompliance = COMPLIANCE_ITEMS.filter(i => !i.done && i.priority === 'high').length
-  const internCount = TEAM.filter(t => t.type === 'intern').length
-  const revenueCount = TEAM.filter(t => t.type === 'revenue-share').length
+  const internCount = team.filter(t => t.type === 'intern').length
+  const revenueCount = team.filter(t => t.type === 'revenue-share').length
 
   const PRIORITY_TASKS = [
     { dot: 'red', text: 'CA SB 553 handbook update — Workplace Violence Prevention Plan', meta: 'Due May 6' },
@@ -26,7 +28,7 @@ export default function Dashboard({ onNavigate }) {
         subtitle="Kato.8 Studios · Revenue share team · Mission Hills, CA"
         actions={
           <>
-            <Tag color="green">{TEAM.length} members</Tag>
+            <Tag color="green">{team.length} members</Tag>
             <Button variant="primary" size="sm" onClick={() => onNavigate('people')}>+ Add member</Button>
           </>
         }
@@ -48,7 +50,7 @@ export default function Dashboard({ onNavigate }) {
 
         {/* Metrics */}
         <Grid cols={4}>
-          <MetricCard label="Team members" value={TEAM.length} delta={`${revenueCount} rev share · ${internCount} interns`} deltaType="up" />
+          <MetricCard label="Team members" value={team.length} delta={`${revenueCount} rev share · ${internCount} interns`} deltaType="up" />
           <MetricCard label="Open roles" value={OPEN_ROLES.length} delta="2D Animator · Art dept" deltaType="warn" />
           <MetricCard label="Compliance issues" value={urgentCompliance + highCompliance} delta={`${urgentCompliance} critical`} deltaType="warn" />
           <MetricCard label="Documents in DocuSign" value="4" delta="2 pending sigs" deltaType="warn" />
@@ -73,7 +75,7 @@ export default function Dashboard({ onNavigate }) {
           <Card>
             <CardHeader title="Team activity" action="View all →" onAction={() => onNavigate('people')} />
             <div className={styles.personList}>
-              {TEAM.slice(0, 8).map((m, i) => (
+              {team.slice(0, 8).map((m, i) => (
                 <div key={m.id} className={styles.personRow}>
                   <Avatar initials={m.initials} color={AVATAR_COLORS[i % AVATAR_COLORS.length]} />
                   <div className={styles.personInfo}>
@@ -83,12 +85,12 @@ export default function Dashboard({ onNavigate }) {
                   <StatusBadge status={m.status} />
                 </div>
               ))}
-              {TEAM.length > 8 && (
+              {team.length > 8 && (
                 <div
                   style={{ fontSize:12, color:'var(--k8-accent)', cursor:'pointer', paddingTop:6, textAlign:'center' }}
                   onClick={() => onNavigate('people')}
                 >
-                  +{TEAM.length - 8} more members →
+                  +{team.length - 8} more members →
                 </div>
               )}
             </div>

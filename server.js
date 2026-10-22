@@ -5,7 +5,6 @@ import { dirname, join } from 'path'
 import { existsSync } from 'fs'
 import { randomUUID, createHmac, timingSafeEqual } from 'crypto'
 import { store } from './lib/store.js'
-import { requireUser } from './lib/auth.js'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const app = express()
@@ -23,18 +22,6 @@ app.use((req, res, next) => {
     res.header('Access-Control-Allow-Methods', 'POST, GET, PATCH, DELETE, OPTIONS')
   }
   if (req.method === 'OPTIONS') return res.sendStatus(200)
-  next()
-})
-
-// Staff API routes need a signed-in Clerk user with a team role. Public routes:
-// the health check and the token-addressed signing endpoints used by recipients.
-const STAFF_ROLES = ['super_admin', 'team_lead', 'social_media_manager', 'member']
-const PUBLIC_API = [/^\/api\/ping$/, /^\/api\/signing\/token\//]
-app.use('/api', async (req, res, next) => {
-  if (PUBLIC_API.some(re => re.test(req.originalUrl.split('?')[0]))) return next()
-  const userId = await requireUser(req, res, { roles: STAFF_ROLES })
-  if (!userId) return
-  req.userId = userId
   next()
 })
 
@@ -1195,17 +1182,16 @@ function appUrl(req) {
 }
 const redirectUri = req => `${appUrl(req)}/auth/google/callback`
 
-// The OAuth `state` is an HMAC-signed "<userId>.<issuedAt>" so only a signed-in
-// staff member can complete the connection.
-const stateSecret = () => process.env.CLERK_SECRET_KEY || process.env.GOOGLE_CLIENT_SECRET || ''
-const signState = userId => {
-  const payload = `${userId}.${Date.now()}`
+// The OAuth state is an HMAC-signed nonce and issue time.
+const stateSecret = () => process.env.GOOGLE_CLIENT_SECRET || ''
+const signState = () => {
+  const payload = `${randomUUID()}.${Date.now()}`
   return `${payload}.${createHmac('sha256', stateSecret()).update(payload).digest('base64url')}`
 }
 function checkState(state) {
-  const [userId, issued, sig] = String(state || '').split('.')
-  if (!userId || !issued || !sig) return false
-  const want = createHmac('sha256', stateSecret()).update(`${userId}.${issued}`).digest('base64url')
+  const [nonce, issued, sig] = String(state || '').split('.')
+  if (!nonce || !issued || !sig || !stateSecret()) return false
+  const want = createHmac('sha256', stateSecret()).update(`${nonce}.${issued}`).digest('base64url')
   if (sig.length !== want.length || !timingSafeEqual(Buffer.from(sig), Buffer.from(want))) return false
   return Date.now() - Number(issued) < 15 * 60 * 1000
 }
@@ -1265,7 +1251,7 @@ app.get('/api/drive/auth-url', (req, res) => {
     access_type: 'offline',
     prompt: 'consent',
     scope: DRIVE_SCOPES,
-    state: signState(req.userId),
+    state: signState(),
   })
   res.json({ url })
 })

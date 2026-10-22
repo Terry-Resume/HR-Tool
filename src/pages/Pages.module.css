@@ -898,6 +898,16 @@
   flex-shrink: 0;
 }
 
+.offboardingNotice {
+  background: var(--k8-accent-light);
+  border: 0.5px solid var(--k8-accent);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  color: var(--text-primary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
 /* clickable member card */
 .memberCardClickable { cursor: pointer; transition: background 0.12s; border-radius: var(--radius-md); }
 .memberCardClickable:hover { background: var(--bg-secondary); }

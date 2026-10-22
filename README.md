@@ -23,6 +23,21 @@ Internal HR platform for Kato.8 Studios. Built for a revenue-share team operatin
 | Integrations | Setup guide for DocuSign, Google Drive, Discord, Notion, EA Agent |
 | EA Agent | Quick commands and automated workflow status |
 
+### Membership review and offboarding
+
+The People page prompts for confirmation when a saved profile's current/former
+flag conflicts with the roster. Confirming that someone is still with the studio
+does not edit their profile; confirming that they have left opens the profile
+editor, archives them as a former member, and retains their information in the
+former-members view.
+
+The offboarding checklist tracks human confirmation of access removal for
+GitHub, Discord, Google Drive, Google Calendar/events, and other studio tools.
+It does not revoke access itself. Administrators must remove accounts and
+permissions directly in each service. Profile edits, review acknowledgements,
+and checklist state currently use browser local storage and are not shared
+between users or devices.
+
 ## Integrations
 
 | Service | Status | Purpose |
@@ -36,6 +51,7 @@ Internal HR platform for Kato.8 Studios. Built for a revenue-share team operatin
 
 ## Important notes
 
+- **Access control:** In-app Clerk sign-in has been removed. The internal Vercel project must have Deployment Protection enabled for **All Deployments** with Vercel Authentication before deploying. Vercel project protection is not configured by this repository. Do not attach a public production domain or deploy without that protection. Public signing/onboarding links must be hosted on a separate public project; this repository's token routes are not isolated from the internal app.
 - **No payroll module** — team is currently on revenue share only. Gusto/ADP integration will be added when transitioning to W-2 employees.
 - **No Greenhouse** — hiring pipeline runs through Notion at current team size (3 open roles).
 - **Primary comms: Discord** — all HR notifications route to Discord, not Slack.
@@ -47,6 +63,9 @@ Internal HR platform for Kato.8 Studios. Built for a revenue-share team operatin
 npm install
 npm run dev
 ```
+
+Local development has no sign-in gate. Only run it on a trusted machine/network
+with local data, and do not expose the development server to the internet.
 
 ## Build
 

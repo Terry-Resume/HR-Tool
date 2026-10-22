@@ -3,11 +3,7 @@
 // absolute origin.
 export const API = window.location.origin
 
-// fetch() for the HR API, with the Clerk session token the server requires.
-export async function apiFetch(path, init = {}) {
-  const token = await window.Clerk?.session?.getToken()
-  return fetch(`${API}${path}`, {
-    ...init,
-    headers: { ...init.headers, ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-  })
+// The internal Vercel project is protected at the deployment layer.
+export function apiFetch(path, init = {}) {
+  return fetch(`${API}${path}`, init)
 }

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { ORG, TEAM, TEAMS } from '../data/studioData.js'
 import { PageHeader, PageContent, Card, Avatar, Tag, Button } from '../components/UI.jsx'
 import ProfileModal from '../components/ProfileModal.jsx'
+import { getTeamRoster } from '../data/profiles.js'
 import styles from './Pages.module.css'
 
 const COLOR_MAP = {
@@ -84,11 +85,21 @@ function OrgNode({ node, onPersonClick }) {
   )
 }
 
+function pruneOrgTree(node, activeIds) {
+  if (node.isGroup) {
+    const children = (node.children || [])
+      .map(child => pruneOrgTree(child, activeIds))
+      .filter(Boolean)
+    return children.length ? { ...node, children } : null
+  }
+  return node.vacant || activeIds.has(node.id) ? node : null
+}
+
 // ─── Project-team / social vertical card view ─────────────────────────────────
-function VerticalTeamView({ memberIds, teamId, accent, onPersonClick }) {
+function VerticalTeamView({ memberIds, teamId, accent, onPersonClick, roster }) {
   const members = memberIds
-    ? TEAM.filter(m => memberIds.includes(m.id) && m.status !== 'former')
-    : TEAM.filter(m => m.team === teamId && m.status !== 'former')
+    ? roster.filter(m => memberIds.includes(m.id))
+    : roster.filter(m => m.team === teamId)
 
   const deptOrder = ['executive', 'design', 'engineering', 'art', 'uiux', 'audio']
   const byDept = deptOrder.reduce((acc, d) => {
@@ -149,11 +160,11 @@ function VerticalTeamView({ memberIds, teamId, accent, onPersonClick }) {
 }
 
 // ─── Studio-wide "By Team" cards ─────────────────────────────────────────────
-function TeamView({ onPersonClick }) {
+function TeamView({ onPersonClick, roster }) {
   return (
     <div className={styles.teamGridView}>
       {TEAMS.map((t, ti) => {
-        const members = TEAM.filter(m => m.team === t.id && m.status !== 'former')
+        const members = roster.filter(m => m.team === t.id)
         const leads   = members.filter(m => m.role.toLowerCase().includes('lead') || m.role.toLowerCase().includes('ceo') || m.role.toLowerCase().includes('founder'))
         const rest    = members.filter(m => !leads.includes(m))
         return (
@@ -205,16 +216,19 @@ export default function OrgChart() {
   const [vertical, setVertical]     = useState('studio')
   const [deptView,  setDeptView]    = useState('dept')
   const [profileMember, setProfileMember] = useState(null)
+  const roster = getTeamRoster(TEAM)
+  const activeRoster = roster.filter(member => member.status !== 'former')
+  const orgTree = pruneOrgTree(ORG, new Set(activeRoster.map(member => member.id)))
 
   const openProfile = node => {
     if (!node || node.vacant) return
-    const member = TEAM.find(m => m.id === node.id) || node
-    const idx = TEAM.findIndex(m => m.id === member.id)
+    const member = roster.find(m => m.id === node.id) || node
+    const idx = roster.findIndex(m => m.id === member.id)
     setProfileMember({ member, avatarIdx: idx >= 0 ? idx : 0 })
   }
 
   const currentVertical = VERTICALS.find(v => v.id === vertical)
-  const activeTeamCount = TEAM.filter(m => m.status !== 'former' && (vertical === 'studio' ? true : vertical === 'social' ? SOCIAL_IDS.includes(m.id) : m.team === vertical)).length
+  const activeTeamCount = activeRoster.filter(m => (vertical === 'studio' ? true : vertical === 'social' ? SOCIAL_IDS.includes(m.id) : m.team === vertical)).length
 
   return (
     <>
@@ -236,9 +250,9 @@ export default function OrgChart() {
         {/* Vertical selector */}
         <div style={{ display:'flex', gap:8, flexWrap:'wrap', marginBottom:16 }}>
           {VERTICALS.map(v => {
-            const count = v.id === 'studio' ? TEAM.filter(m => m.status !== 'former').length
-              : v.id === 'social' ? TEAM.filter(m => SOCIAL_IDS.includes(m.id) && m.status !== 'former').length
-              : TEAM.filter(m => m.team === v.id && m.status !== 'former').length
+            const count = v.id === 'studio' ? activeRoster.length
+              : v.id === 'social' ? activeRoster.filter(m => SOCIAL_IDS.includes(m.id)).length
+              : activeRoster.filter(m => m.team === v.id).length
             const active = vertical === v.id
             return (
               <button
@@ -292,7 +306,7 @@ export default function OrgChart() {
             <>
               <div style={{ overflowX:'auto', overflowY:'visible', margin:'0 -20px', padding:'0 20px' }}>
                 <div style={{ display:'flex', flexDirection:'column', alignItems:'center', padding:'12px 80px 28px', width:'max-content', minWidth:'100%' }}>
-                  <OrgNode node={ORG} onPersonClick={openProfile} />
+                  {orgTree && <OrgNode node={orgTree} onPersonClick={openProfile} />}
                 </div>
               </div>
               <div style={{ display:'flex', gap:14, flexWrap:'wrap', paddingTop:14, borderTop:'0.5px solid var(--border-light)', fontSize:12, color:'var(--text-secondary)', marginTop:8 }}>
@@ -308,7 +322,7 @@ export default function OrgChart() {
           )}
           {vertical === 'studio' && deptView === 'team' && (
             <>
-              <TeamView onPersonClick={openProfile} />
+              <TeamView roster={activeRoster} onPersonClick={openProfile} />
               <div style={{ display:'flex', gap:14, flexWrap:'wrap', paddingTop:14, borderTop:'0.5px solid var(--border-light)', fontSize:12, color:'var(--text-secondary)' }}>
                 {TEAMS.map(t => (
                   <div key={t.id} style={{ display:'flex', alignItems:'center', gap:5 }}>
@@ -327,7 +341,7 @@ export default function OrgChart() {
               <div style={{ background:'#FFF0F5', border:'0.5px solid #FECDD3', borderRadius:8, padding:'10px 14px', marginBottom:16, fontSize:12, color:'#9F1239' }}>
                 <strong>Social Media & Marketing</strong> — This vertical covers brand, content, and social operations. Aaron Rodriguez leads marketing strategy; Tessa Lee's UI/UX team handles social media execution and content publishing.
               </div>
-              <VerticalTeamView memberIds={SOCIAL_IDS} accent="#E1306C" onPersonClick={openProfile} />
+              <VerticalTeamView memberIds={SOCIAL_IDS} accent="#E1306C" onPersonClick={openProfile} roster={activeRoster} />
             </>
           )}
 
@@ -342,7 +356,7 @@ export default function OrgChart() {
                   </div>
                 )
               })()}
-              <VerticalTeamView teamId={vertical} accent={TEAM_COLORS_CSS[vertical]} onPersonClick={openProfile} />
+              <VerticalTeamView teamId={vertical} accent={TEAM_COLORS_CSS[vertical]} onPersonClick={openProfile} roster={activeRoster} />
               <div style={{ paddingTop:14, borderTop:'0.5px solid var(--border-light)', marginTop:16, fontSize:11, color:'var(--text-secondary)' }}>
                 Click any member to view / edit profile · Lead cards are highlighted
               </div>
