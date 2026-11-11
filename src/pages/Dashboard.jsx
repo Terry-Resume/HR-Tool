@@ -1,7 +1,8 @@
 import { TEAM, COMPLIANCE_ITEMS, INTEGRATIONS, OPEN_ROLES } from '../data/studioData.js'
-import { PageHeader, PageContent, Card, CardHeader, MetricCard, Grid, Avatar, Tag, Button, EATrigger, StatusBadge } from '../components/UI.jsx'
+import { PageHeader, PageContent, Card, CardHeader, MetricCard, Grid, Avatar, Tag, Button, StatusBadge } from '../components/UI.jsx'
 import { getTeamRoster } from '../data/profiles.js'
 import styles from './Pages.module.css'
+import { STUDIO } from '@kato8/core'
 
 const AVATAR_COLORS = ['purple', 'teal', 'amber', 'coral', 'blue', 'purple', 'teal', 'amber']
 
@@ -25,7 +26,7 @@ export default function Dashboard({ onNavigate }) {
     <>
       <PageHeader
         title="Dashboard"
-        subtitle="Kato.8 Studios · Revenue share team · Mission Hills, CA"
+        subtitle={`${STUDIO.name} · Revenue share team · ${STUDIO.location}`}
         actions={
           <>
             <Tag color="green">{team.length} members</Tag>

@@ -13,7 +13,7 @@ export const HANDBOOKS = [
         content: [
           {
             type: 'para',
-            text: 'Kato.8 Studios is a revenue-share creative studio based in Mission Hills, CA. We build games across three active projects — Last Light, Corebound, and Big Boss Cleanup — and we grow by bringing talented collaborators into our creative process.',
+            text: 'Kato.8 Studios is a revenue-share creative studio based in Los Angeles, CA. We build games across three active projects — Last Light, Corebound, and Big Boss Cleanup — and we grow by bringing talented collaborators into our creative process.',
           },
           {
             type: 'para',

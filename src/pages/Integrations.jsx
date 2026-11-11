@@ -119,10 +119,10 @@ export default function Integrations() {
                   <div className={styles.driveConnectInfo}>
                     {driveStatus === null && 'Checking Google Drive connection…'}
                     {driveStatus === true && (
-                      <><strong>Google Drive connected</strong> — terryt.kato.8@gmail.com</>
+                      <><strong>Google Drive connected</strong> — studio Google account linked</>
                     )}
                     {driveStatus === false && (
-                      <><strong>Connect Google Drive</strong> — Link terryt.kato.8@gmail.com to
+                      <><strong>Connect Google Drive</strong> — Link the studio Google account to
                       sync HR documents, signed agreements, and templates.</>
                     )}
                   </div>

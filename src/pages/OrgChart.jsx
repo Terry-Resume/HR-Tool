@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { ORG, TEAM, TEAMS } from '../data/studioData.js'
-import { PageHeader, PageContent, Card, Avatar, Tag, Button } from '../components/UI.jsx'
+import { PageHeader, PageContent, Card, Avatar, Button } from '../components/UI.jsx'
 import ProfileModal from '../components/ProfileModal.jsx'
 import { getTeamRoster } from '../data/profiles.js'
 import styles from './Pages.module.css'

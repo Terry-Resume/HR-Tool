@@ -263,7 +263,9 @@ export default function Signing() {
     try {
       const res = await apiFetch(`/api/signing`)
       if (res.ok) setDocs(await res.json())
-    } catch (_) {}
+    } catch (err) {
+      console.warn('Could not load signing documents', err)
+    }
     setLoading(false)
   }, [])
 

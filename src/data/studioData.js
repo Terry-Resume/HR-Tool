@@ -1,233 +1,16 @@
-// ─── TEAM DATA ────────────────────────────────────────────────────────────────
-export const TEAM = [
-  // ── Executive ──────────────────────────────────────────────────────────────
-  { id:'ceo',      name:'Terry Teng',       initials:'TT', dept:'executive', type:'revenue-share', status:'active', location:'Mission Hills, CA', role:'Founder & CEO',              team:'studio',           email:'terryt.kato.8@gmail.com',            timezone:'PST', noMeetingDays:'Tuesdays',                  oneOnOneDays:'Mon, Wed–Fri' },
-  { id:'exec-001', name:'Aaron Rodriguez',  initials:'AR', dept:'executive', type:'revenue-share', status:'active', location:'Remote',           role:'Marketing & Creative Writer', team:'studio',           email:'ajr.contact@gmail.com',              timezone:'PST', noMeetingDays:'N/A',                       oneOnOneDays:'Flexible with notice' },
+// Studio data for the HR platform.
+//
+// The roster, project teams, open roles and org chart come from @kato8/core, the
+// same fictional demo studio every other Kato.8 tool reads, so the numbers in
+// the dashboard, the org chart, the EA prompt and the hub can never disagree.
+// Real deployments keep their data in the private HR store, not in this repo.
+import { TEAM as ACTIVE_TEAM, FORMER_MEMBERS, TEAMS, OPEN_ROLES, ORG } from '@kato8/core'
 
-  // ── Design — Last Light ────────────────────────────────────────────────────
-  { id:'des-001',  name:'Ryan Kenfield',    initials:'RK', dept:'design', type:'revenue-share', status:'active', location:'Remote', role:'Lead Game Designer',    team:'last-light',       email:'ryankenfield@gmail.com',             timezone:'MST', noMeetingDays:'Fri, Sat, Sun',             oneOnOneDays:'Flexible with notice' },
-  { id:'des-002',  name:'Luis Castrejon',   initials:'LC', dept:'design', type:'revenue-share', status:'active', location:'Remote', role:'Game Designer',         team:'last-light',       email:'luis.c.castrejon@gmail.com',         timezone:'CST', noMeetingDays:'Mon–Fri 8AM–4PM',           oneOnOneDays:'Mon–Fri after 4PM, weekends' },
-  { id:'des-003',  name:'Ashlee Walker',    initials:'AW', dept:'design', type:'intern',         status:'active', location:'Remote', role:'Design Intern',         team:'last-light',       email:'Akw4723@gmail.com',                  timezone:'CST', noMeetingDays:'N/A',                       oneOnOneDays:'Flexible if planned in advance' },
-  { id:'des-004',  name:'Cori M',           initials:'CM', dept:'design', type:'intern',         status:'active', location:'Remote', role:'Design Intern',         team:'last-light' },
+// Former members stay in the list (status: 'former') so the membership-review
+// and offboarding flows have something to act on.
+export const TEAM = [...ACTIVE_TEAM, ...FORMER_MEMBERS]
+export { TEAMS, OPEN_ROLES, ORG }
 
-  // ── Design — Corebound ─────────────────────────────────────────────────────
-  { id:'des-005',  name:'Pride St. Clair',  initials:'PC', dept:'design', type:'revenue-share', status:'active', location:'Remote', role:'Lead Game Designer',    team:'corebound',        email:'pridethesaint@gmail.com',            timezone:'PST', noMeetingDays:'N/A',                       oneOnOneDays:'Mon–Fri' },
-  { id:'des-006',  name:'Ryan Folk',        initials:'RF', dept:'design', type:'revenue-share', status:'active', location:'Remote', role:'Game & Level Designer', team:'corebound',        email:'rhinoswim@gmail.com',                timezone:'CST', noMeetingDays:'N/A',                       oneOnOneDays:'Mon–Fri, preferably 12–2 CST' },
-  { id:'des-007',  name:'Lauren Palumbo',   initials:'LP', dept:'design', type:'revenue-share', status:'active', location:'Remote', role:'Game Designer & Writer', team:'corebound',       email:'laurenpalumbo4@gmail.com',           timezone:'EST', noMeetingDays:'Mon, Wed',                  oneOnOneDays:'Fri, weekends, Mon/Wed before 4PM EST' },
-
-  // ── Design — Big Boss Cleanup ──────────────────────────────────────────────
-  { id:'des-008',  name:'Sophia J',         initials:'SJ', dept:'design', type:'revenue-share', status:'active', location:'Remote', role:'Lead Game Designer',    team:'big-boss-cleanup', email:'sophiaj1044@gmail.com',              timezone:'PST', noMeetingDays:'N/A',                       oneOnOneDays:'Weekdays before 9:30–10AM PST' },
-
-  // ── Former designers ───────────────────────────────────────────────────────
-  { id:'des-FRM',  name:'Ryan Piehl',       initials:'RP', dept:'design', type:'revenue-share', status:'former', location:'Remote', role:'Game Designer',         team:'corebound',        email:'Ryanpiehl19@gmail.com',              timezone:'EST' },
-
-  // ── Engineering — Last Light ───────────────────────────────────────────────
-  { id:'eng-001',  name:'Carlos Trujillo',  initials:'CT', dept:'engineering', type:'revenue-share', status:'active', location:'Remote', role:'Lead Engineer',    team:'last-light',       email:'trujillo.r.c.06@gmail.com',          timezone:'PST', noMeetingDays:'N/A',                       oneOnOneDays:'Flexible with notice' },
-
-  // ── Engineering — Corebound ────────────────────────────────────────────────
-  { id:'eng-002',  name:'Rhianna Pinkerton',initials:'RH', dept:'engineering', type:'revenue-share', status:'active', location:'Remote', role:'Lead Engineer',    team:'corebound',        email:'rhiannapinkerton@gmail.com',         timezone:'PST', noMeetingDays:'N/A',                       oneOnOneDays:'Flexible with notice' },
-
-  // ── Engineering — Big Boss Cleanup ────────────────────────────────────────
-  { id:'eng-003',  name:'Daniel Fornell',   initials:'DF', dept:'engineering', type:'revenue-share', status:'active', location:'Remote', role:'Unreal Developer', team:'big-boss-cleanup', email:'dafornell@gmail.com',                timezone:'EST', noMeetingDays:'Sundays',                   oneOnOneDays:'Daily post 1:30PM EST, very flexible' },
-  { id:'eng-004',  name:'Michael A',        initials:'MA', dept:'engineering', type:'revenue-share', status:'active', location:'Remote', role:'Eng / Dev',        team:'big-boss-cleanup' },
-
-  // ── Art — Last Light ──────────────────────────────────────────────────────
-  { id:'art-001',  name:'Bryan N',          initials:'BN', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'Lead Artist',             team:'last-light',       email:'artillory@gmail.com',                timezone:'PST', noMeetingDays:'Variable',                  oneOnOneDays:'Flexible with notice' },
-  { id:'art-002',  name:'Mia Colebrooke',   initials:'MC', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'Animator',                team:'last-light',       email:'mvcolebrooke@gmail.com',             timezone:'CST', noMeetingDays:'N/A',                       oneOnOneDays:'Mon/Fri open, other days flexible' },
-  { id:'art-003',  name:'Keolani Baumgart', initials:'KB', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'2D/Pixel Artist',         team:'last-light',       email:'keolanibaumgart@gmail.com',          timezone:'CST', noMeetingDays:'Mon–Fri 10AM–4PM',          oneOnOneDays:'Mon–Fri after 4PM CST, weekends' },
-  { id:'art-004',  name:'Pedro Silva',      initials:'PS', dept:'art', type:'intern',         status:'active', location:'Remote', role:'Art Intern (2D / UX-UI)', team:'last-light',       email:'pedroslim2@gmail.com',               timezone:'CET', noMeetingDays:'Mondays',                   oneOnOneDays:'Flexible if previously agreed' },
-  { id:'art-012',  name:'AJ Heyen',         initials:'AJ', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'3D Artist',               team:'last-light',       email:'aj@heyenarts.com',                   timezone:'CST', noMeetingDays:'Mon–Fri 1PM–11PM',          oneOnOneDays:'Weekdays before 1PM' },
-
-  // ── Art — Corebound ───────────────────────────────────────────────────────
-  { id:'art-005',  name:'Hailey Hebden',    initials:'HH', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'Lead Artist',             team:'corebound',        email:'haileyhebden@gmail.com',             timezone:'EST', noMeetingDays:'N/A',                       oneOnOneDays:'Mon or Tues after 10AM, all other days after 5PM' },
-  { id:'art-006',  name:'Elizabeth Polilli',initials:'EP', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'Animator',                team:'corebound',        email:'erpolilli2002@gmail.com',            timezone:'EST', noMeetingDays:'Mondays',                   oneOnOneDays:'Flexible if told in advance' },
-  { id:'art-007',  name:'Raynia P',         initials:'RP', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'2D Artist',               team:'corebound',        email:'raydiant.illustrations@gmail.com' },
-  { id:'art-008',  name:'Juno Tran-Cao',    initials:'JT', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'Animator',                team:'corebound',        email:'trancaojuno@gmail.com',              timezone:'EST', noMeetingDays:'N/A',                       oneOnOneDays:'Flexible if planned in advance' },
-  { id:'art-013',  name:'Mario Medrano',    initials:'MM', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'2D Artist & Animator',    team:'corebound',        email:'artist.mariojdmedrano@gmail.com',    timezone:'CST', noMeetingDays:'N/A',                       oneOnOneDays:'Can be scheduled with notice' },
-
-  // ── Art — Big Boss Cleanup ────────────────────────────────────────────────
-  { id:'art-009',  name:'Chris Camp',       initials:'CC', dept:'art', type:'revenue-share', status:'former', location:'Remote', role:'Lead Artist',             team:'big-boss-cleanup', email:'chrisrcampart@dayfornite.com',       timezone:'EST' },
-  { id:'art-010',  name:'Luna Choe',        initials:'LC', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'3D Artist',               team:'big-boss-cleanup', email:'Choesenfilms@gmail.com',             timezone:'EST', noMeetingDays:'Tues–Sat after 4PM EST',    oneOnOneDays:'Flexible if planned in advance' },
-  { id:'art-011',  name:'Jacob Holton',     initials:'JH', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'3D Artist',               team:'big-boss-cleanup', email:'jacob.holton@gmail.com',             timezone:'PST', noMeetingDays:'Sat, Sun, Mon–Fri after 5:30PM', oneOnOneDays:'Flexible with notice' },
-  { id:'art-014',  name:'Jacob Chavez',     initials:'JC', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'3D Artist',               team:'big-boss-cleanup', email:'jcb.ccz@gmail.com',                  timezone:'CST', noMeetingDays:'Mondays',                   oneOnOneDays:'Tues–Fri around noon, flexible' },
-  { id:'art-015',  name:'Thane Wisherop',   initials:'TW', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'3D Artist',               team:'big-boss-cleanup', email:'thanefunkey@gmail.com',              timezone:'PST', noMeetingDays:'Sat, Sun',                  oneOnOneDays:'Flexible with notice' },
-  { id:'art-016',  name:'Ritvik Bhadury',   initials:'RB', dept:'art', type:'revenue-share', status:'active', location:'Remote', role:'3D Artist',               team:'big-boss-cleanup', email:'ritvikbhadury402@gmail.com',         timezone:'EST', noMeetingDays:'Wed, Sat, Sun',             oneOnOneDays:'Flexible with notice' },
-
-  // ── UI/UX — Studio ────────────────────────────────────────────────────────
-  { id:'ux-001',   name:'Tessa Lee',        initials:'TL', dept:'uiux', type:'intern',  status:'active', location:'Remote', role:'UI/UX Lead Intern',           team:'studio',           email:'tgtlee@gmail.com',                   timezone:'EST', noMeetingDays:'Mon–Thurs',                 oneOnOneDays:'Fridays and weekends' },
-  { id:'ux-002',   name:'Adam Manning',     initials:'AM', dept:'uiux', type:'intern',  status:'active', location:'Remote', role:'UI/UX Eng Intern',            team:'studio',           email:'adam@thomasavl.com',                 timezone:'PST', noMeetingDays:'N/A',                       oneOnOneDays:'N/A' },
-  { id:'ux-003',   name:'Katie L',          initials:'KL', dept:'uiux', type:'intern',  status:'active', location:'Remote', role:'UI/UX & Social Media Intern', team:'studio' },
-  { id:'ux-004',   name:'Kit Hannay',       initials:'KH', dept:'uiux', type:'revenue-share', status:'active', location:'Remote', role:'UI Artist & 2D Animator', team:'studio',        email:'crowyoteayt@gmail.com',              timezone:'EST', noMeetingDays:'Tues–Thurs 10AM–5PM',       oneOnOneDays:'Can be scheduled with notice, prefer mornings/evenings' },
-
-  // ── Audio & Voice — Studio ────────────────────────────────────────────────
-  { id:'aud-001',  name:'Schwa Alvarez',    initials:'SA', dept:'audio', type:'revenue-share', status:'active', location:'Remote', role:'Sound Designer',        team:'studio',           email:'jschwaalvarez@gmail.com',            timezone:'PST', noMeetingDays:'Sun, Fri/Sat evenings',     oneOnOneDays:'Mon–Fri flexible if planned in advance' },
-  { id:'aud-002',  name:'Ayako Yamauchi',   initials:'AY', dept:'audio', type:'revenue-share', status:'active', location:'Remote', role:'Sound Designer',        team:'studio',           email:'ayamauchistudio@gmail.com',          timezone:'PST', noMeetingDays:'N/A, discuss time by time', oneOnOneDays:'Flexible if planned in advance' },
-  { id:'aud-003',  name:'Sandy C',          initials:'SC', dept:'audio', type:'revenue-share', status:'active', location:'Remote', role:'Music',                 team:'studio' },
-  { id:'aud-004',  name:'Michael TB',       initials:'MT', dept:'audio', type:'revenue-share', status:'active', location:'Remote', role:'Voice',                 team:'studio' },
-  { id:'aud-005',  name:'Janey',            initials:'JN', dept:'audio', type:'revenue-share', status:'active', location:'Remote', role:'Voice',                 team:'studio' },
-  { id:'aud-006',  name:'Emmanuel',         initials:'EM', dept:'audio', type:'revenue-share', status:'active', location:'Remote', role:'2nd Voice',             team:'studio' },
-]
-
-// ─── PROJECT TEAMS ────────────────────────────────────────────────────────────
-export const TEAMS = [
-  { id:'studio',           label:'General Studio',   color:'purple', icon:'◈', desc:'Studio ops, UI/UX, audio & voice, marketing — cross-project support' },
-  { id:'last-light',       label:'Last Light',        color:'teal',   icon:'◐', desc:'Art, design, and engineering for Last Light' },
-  { id:'corebound',        label:'Corebound',         color:'blue',   icon:'◉', desc:'Art, design, and engineering for Corebound' },
-  { id:'big-boss-cleanup', label:'Big Boss Cleanup',  color:'amber',  icon:'◎', desc:'Art, design, and engineering for Big Boss Cleanup' },
-]
-
-// ─── OPEN ROLES ───────────────────────────────────────────────────────────────
-export const OPEN_ROLES = [
-  { id:'role-001', title:'2D Animator',       dept:'art',     stage:'Actively Hiring', candidates:0, urgent:false },
-  { id:'role-002', title:'Lead Artist (BBC)', dept:'art',     stage:'Actively Hiring', candidates:0, urgent:true,  note:'Chris Camp departed — Big Boss Cleanup needs a lead.' },
-]
-
-// ─── ORG CHART ────────────────────────────────────────────────────────────────
-export const ORG = {
-  id: 'ceo',
-  name: 'Terry Teng',
-  role: 'Founder & CEO',
-  color: 'executive',
-  children: [
-    {
-      id: 'grp-exec',
-      name: 'Executive',
-      isGroup: true,
-      color: 'executive',
-      children: [
-        { id:'exec-001', name:'Aaron Rodriguez', role:'Marketing & Creative Writer', color:'executive' },
-      ],
-    },
-    {
-      id: 'grp-design',
-      name: 'Design',
-      isGroup: true,
-      color: 'design',
-      children: [
-        {
-          id: 'des-001',
-          name: 'Ryan Kenfield',
-          role: 'Lead Designer — Last Light',
-          color: 'design',
-          children: [
-            { id:'des-002', name:'Luis Castrejon', role:'Game Designer',   color:'design' },
-            { id:'des-003', name:'Ashlee Walker',  role:'Design Intern',   color:'design', intern:true },
-            { id:'des-004', name:'Cori M',         role:'Design Intern',   color:'design', intern:true },
-          ],
-        },
-        {
-          id: 'des-005',
-          name: 'Pride St. Clair',
-          role: 'Lead Designer — Corebound',
-          color: 'design',
-          children: [
-            { id:'des-006', name:'Ryan Folk',      role:'Game Designer',   color:'design' },
-            { id:'des-007', name:'Lauren Palumbo', role:'Game Designer & Writer', color:'design' },
-          ],
-        },
-        { id:'des-008', name:'Sophia J', role:'Lead Designer — BBC', color:'design' },
-      ],
-    },
-    {
-      id: 'grp-eng',
-      name: 'Engineering',
-      isGroup: true,
-      color: 'engineering',
-      children: [
-        { id:'eng-001', name:'Carlos Trujillo',   role:'Lead Engineer',    color:'engineering' },
-        { id:'eng-002', name:'Rhianna Pinkerton', role:'Lead Engineer',    color:'engineering' },
-        {
-          id: 'eng-003',
-          name: 'Daniel Fornell',
-          role: 'Unreal Developer',
-          color: 'engineering',
-          children: [
-            { id:'eng-004', name:'Michael A', role:'Eng / Dev', color:'engineering' },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'grp-art',
-      name: 'Art',
-      isGroup: true,
-      color: 'art',
-      children: [
-        {
-          id: 'art-001',
-          name: 'Bryan N',
-          role: 'Lead Artist — Last Light',
-          color: 'art',
-          children: [
-            { id:'art-002', name:'Mia Colebrooke',   role:'Animator',        color:'art' },
-            { id:'art-003', name:'Keolani Baumgart', role:'2D/Pixel Artist', color:'art' },
-            { id:'art-004', name:'Pedro Silva',      role:'Art Intern',      color:'art', intern:true },
-            { id:'art-012', name:'AJ Heyen',         role:'3D Artist',       color:'art' },
-          ],
-        },
-        {
-          id: 'art-005',
-          name: 'Hailey Hebden',
-          role: 'Lead Artist — Corebound',
-          color: 'art',
-          children: [
-            { id:'art-006', name:'Elizabeth Polilli', role:'Animator',          color:'art' },
-            { id:'art-007', name:'Raynia P',          role:'2D Artist',         color:'art' },
-            { id:'art-008', name:'Juno Tran-Cao',     role:'Animator',          color:'art' },
-            { id:'art-013', name:'Mario Medrano',     role:'2D Artist / Anim.', color:'art' },
-          ],
-        },
-        {
-          id: 'grp-art-bbc',
-          name: 'BBC Art',
-          isGroup: true,
-          color: 'art',
-          children: [
-            { id:'vacant-bbc-lead', name:'Lead Artist', role:'Open role — BBC', color:'vacant', vacant:true },
-            { id:'art-010', name:'Luna Choe',      role:'3D Artist', color:'art' },
-            { id:'art-011', name:'Jacob Holton',   role:'3D Artist', color:'art' },
-            { id:'art-014', name:'Jacob Chavez',   role:'3D Artist', color:'art' },
-            { id:'art-015', name:'Thane Wisherop', role:'3D Artist', color:'art' },
-            { id:'art-016', name:'Ritvik Bhadury', role:'3D Artist', color:'art' },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'grp-uiux',
-      name: 'UI/UX',
-      isGroup: true,
-      color: 'uiux',
-      children: [
-        {
-          id: 'ux-001',
-          name: 'Tessa Lee',
-          role: 'UI/UX Lead',
-          color: 'uiux',
-          children: [
-            { id:'ux-002', name:'Adam Manning', role:'UI/UX Eng Intern',           color:'uiux', intern:true },
-            { id:'ux-003', name:'Katie L',      role:'UI/UX & SM Intern',          color:'uiux', intern:true },
-            { id:'ux-004', name:'Kit Hannay',   role:'UI Artist & 2D Animator',    color:'uiux' },
-          ],
-        },
-      ],
-    },
-    {
-      id: 'grp-audio',
-      name: 'Audio & Voice',
-      isGroup: true,
-      color: 'audio',
-      children: [
-        { id:'aud-001', name:'Schwa Alvarez',  role:'Sound Designer', color:'audio' },
-        { id:'aud-002', name:'Ayako Yamauchi', role:'Sound Designer', color:'audio' },
-        { id:'aud-003', name:'Sandy C',        role:'Music',          color:'audio' },
-        { id:'aud-004', name:'Michael TB',     role:'Voice',          color:'audio' },
-        { id:'aud-005', name:'Janey',          role:'Voice',          color:'audio' },
-        { id:'aud-006', name:'Emmanuel',       role:'2nd Voice',      color:'audio' },
-      ],
-    },
-  ],
-}
 
 // ─── COMPLIANCE ───────────────────────────────────────────────────────────────
 export const COMPLIANCE_ITEMS = [
@@ -238,7 +21,7 @@ export const COMPLIANCE_ITEMS = [
   { id:'c-005', cat:'employment', title:'At-will acknowledgment in all agreements', desc:'All active agreements include CA at-will language where applicable.', priority:'done', due:null, done:true },
   { id:'c-006', cat:'docs', title:'IP Assignment Agreements — pending signatures', desc:'Multiple team members have unsigned IP Assignment Agreements. Critical for a creative studio — all work must be legally assigned.', priority:'critical', due:'Overdue', done:false },
   { id:'c-007', cat:'docs', title:'Revenue Share Agreements — verify all members signed', desc:'Verify every active team member has a fully executed Revenue Share Agreement on file.', priority:'high', due:null, done:false },
-  { id:'c-008', cat:'docs', title:'NDA renewal — expires June 1', desc:'Studio-wide NDA template expires June 1. Requires review and re-execution with all active members.', priority:'high', due:'2026-06-01', done:false },
+  { id:'c-008', cat:'docs', title:'NDA renewal — expires December 1', desc:'Studio-wide NDA template expires December 1. Requires review and re-execution with all active members.', priority:'high', due:'2026-06-01', done:false },
   { id:'c-009', cat:'docs', title:'NDAs on file — all current members', desc:'Confirm all active members have signed current NDA.', priority:'high', due:null, done:false },
   { id:'c-010', cat:'docs', title:'Revenue Share Agreement templates current', desc:'Offer letter and revenue share templates reviewed and current.', priority:'done', due:null, done:true },
   { id:'c-011', cat:'safety', title:'IIPP — Injury and Illness Prevention Program annual review', desc:'CA requires a written IIPP for all employers. Annual review due. Covers hazard assessment, training, and recordkeeping.', priority:'high', due:null, done:false },
@@ -263,7 +46,7 @@ export const ONBOARDING_PHASES = [
       { id:'ob-02', title:'Send IP Assignment Agreement', desc:'All creative work produced must be legally assigned to Kato.8 Studios. Critical — send via the signing portal alongside Revenue Share.', owner:'HR' },
       { id:'ob-03', title:'Send NDA', desc:'Current NDA template. Covers studio projects, client relationships, and unreleased work.', owner:'HR' },
       { id:'ob-04', title:'Discord invite — all relevant channels', desc:'Add to #general, #creative or relevant dept channel, #projects, and DM with welcome context.', owner:'IT' },
-      { id:'ob-05', title:'Google Workspace account setup', desc:'Create @kato8.com email. Add to relevant Drive folders: projects, assets, style guides, handbooks.', owner:'IT' },
+      { id:'ob-05', title:'Google Workspace account setup', desc:'Create @kato8studios.com email. Add to relevant Drive folders: projects, assets, style guides, handbooks.', owner:'IT' },
       { id:'ob-06', title:'Assign onboarding buddy', desc:'Pair with an experienced team member in the same department. Brief the buddy on their role.', owner:'Manager' },
     ],
   },

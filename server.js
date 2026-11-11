@@ -5,24 +5,51 @@ import { dirname, join } from 'path'
 import { existsSync } from 'fs'
 import { randomUUID, createHmac, timingSafeEqual } from 'crypto'
 import { store } from './lib/store.js'
+import { STUDIO, TEAM, teamSummary, studioContextPrompt, rosterPrompt, getModel } from '@kato8/core'
+import { requireUser, isDemo, suiteCors, healthHandler, demoText } from '@kato8/core/server'
 
 const __dirname = dirname(fileURLToPath(import.meta.url))
 const app = express()
 app.use(express.json({ limit: '2mb' }))
 app.use(express.urlencoded({ extended: false }))
 
-// Other Kato.8 tools (e.g. the EA app) call this API from their own subdomains.
-const ALLOWED_ORIGIN = /^(https:\/\/([a-z0-9-]+\.)*kato8studiosapp\.xyz|http:\/\/localhost:\d+)$/
-app.use((req, res, next) => {
-  const origin = req.headers.origin
-  if (origin && ALLOWED_ORIGIN.test(origin)) {
-    res.header('Access-Control-Allow-Origin', origin)
-    res.header('Vary', 'Origin')
-    res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization')
-    res.header('Access-Control-Allow-Methods', 'POST, GET, PATCH, DELETE, OPTIONS')
+// Other Kato.8 tools (the EA app, the Central Command hub) call this API from their own subdomains.
+app.use((req, res, next) => (suiteCors(req, res) ? undefined : next()))
+
+// ─── Access control ──────────────────────────────────────────────────────────
+// Every /api and /auth route needs a verified Clerk role, except the ones that
+// must work for people without an account: health, token-protected signing and
+// onboarding links, and the Google OAuth redirect (protected by a signed state).
+// requireUser fails closed: if Clerk is not configured the answer is 503, never "allowed".
+const STAFF = ['super_admin', 'team_lead', 'social_media_manager', 'member']
+const MANAGERS = ['super_admin', 'team_lead']
+const ADMINS = ['super_admin']
+const PUBLIC_ROUTES = [
+  /^\/api\/(health|ping)$/,
+  /^\/api\/signing\/token\//,
+  /^\/sign\//,
+  /^\/onboard\//,
+  /^\/auth\/google\/callback$/,
+]
+
+export function rolesFor(method, path) {
+  if (method === 'GET' && ['/api/team', '/api/summary', '/api/actions'].includes(path)) return STAFF
+  if (path.startsWith('/api/actions')) return MANAGERS
+  return ADMINS
+}
+
+app.use(async (req, res, next) => {
+  if (req.method === 'OPTIONS' || PUBLIC_ROUTES.some(r => r.test(req.path))) return next()
+  if (!req.path.startsWith('/api/') && !req.path.startsWith('/auth/')) return next() // static app shell
+  try {
+    const user = await requireUser(req, res, { roles: rolesFor(req.method, req.path) })
+    if (!user) return
+    req.user = user
+    next()
+  } catch (err) {
+    console.error(err)
+    if (!res.headersSent) res.status(500).json({ error: 'Server error' })
   }
-  if (req.method === 'OPTIONS') return res.sendStatus(200)
-  next()
 })
 
 const client = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY })
@@ -188,79 +215,27 @@ async function executeTool(name, input) {
 
 // ─── HR Platform system prompt ───────────────────────��────────────────────────
 
-const SYSTEM_PROMPT = `You are the Executive Assistant (EA) for Kato.8 Studios, a revenue-share creative studio based in Mission Hills, California. You have full knowledge of the HR platform and act as a knowledgeable HR partner.
+function systemPrompt() {
+  const { total, revenueShare } = teamSummary()
+  return `You are the Executive Assistant (EA) for ${STUDIO.name}, a revenue-share creative studio based in ${STUDIO.location}. You have full knowledge of the HR platform and act as a knowledgeable HR partner.
 
 You also have access to the studio's action tracking system with tools to list, create, update, and delete action items. Today's date is ${new Date().toISOString().split('T')[0]}.
 
 Area tags: overall (Overall Studio), web (Website/UI·UX), social (Social & Marketing), last-light (Last Light), corebound (Corebound), big-boss-cleanup (Big Boss Cleanup).
 
-STUDIO OVERVIEW:
-- Name: Kato.8 Studios
-- Model: Revenue-share (no traditional salaries — all compensation is revenue share %)
-- Location: Mission Hills, California (hybrid — most members remote)
-- Focus: Animation, 2D/3D Art, UI/UX Design, Engineering, Sound Design, Voice
-- Total team: 33 members (28 revenue share + 5 interns)
+${studioContextPrompt()}
 
-CURRENT TEAM (33 members):
-EXECUTIVE: Terry Teng — Founder & CEO — Mission Hills, CA
+${rosterPrompt()}
 
-DESIGN DEPT (7):
-- Ryan K — Lead Designer (reports to Terry; manages Luis C, Ashlee W*, Cori M*)
-- Pride SC — Lead Designer (reports to Terry; manages Ryan P)
-- Sophia J — Lead Designer (reports to Terry)
-- Luis C — Designer
-- Ryan P — Designer
-- Ashlee W* — Design Intern
-- Cori M* — Design Intern
+COMPLIANCE FOCUS (check the Compliance page for live status):
+- CA SB 553 Workplace Violence Prevention Plan and IIPP annual review
+- IP Assignment Agreements and NDAs on file for all ${total} members
+- NDA template renewal (expires December 1)
+- CA SB 1162 pay transparency: disclose revenue share % on every open-role posting
+- CCPA privacy notice for collaborators
+- Revenue share % documented for each of the ${revenueShare} revenue-share members; revenue definition and offboarding clauses in every agreement
 
-ENGINEERING DEPT (4):
-- Carlos T — Lead Engineer (reports to Terry)
-- Rhianna — Lead Engineer (reports to Terry)
-- Daniel F — Lead Eng / Dev (reports to Terry; manages Michael A)
-- Michael A — Eng / Dev
-
-ART DEPT (11 + 1 open):
-- Bryan N — Lead Artist (reports to Terry; manages Mia C, Keolani B, Pedro S*)
-- Hailey H — Lead Artist (reports to Terry; manages Liz P, Ray P, Juno TC)
-- Chris C — Lead Artist (reports to Terry; manages Luna, Jacob; has open 2D Animator role)
-- Mia C, Keolani B, Liz P, Ray P, Juno TC, Luna, Jacob — Artists
-- Pedro S* — Art Intern
-
-UI/UX DEPT (3):
-- Tessa L — UI/UX Lead (reports to Terry; manages Adam M*, Katie L*)
-- Adam M* — UI/UX Eng Intern
-- Katie L* — UI/UX + SM Intern
-
-AUDIO & VOICE DEPT (7):
-- Schwa — Sound (reports to Terry)
-- Ayako — Sound (reports to Terry)
-- Sandy C — Music (reports to Terry)
-- Lauren P — Narration (reports to Terry)
-- Michael TB — Voice (reports to Terry)
-- Janey — Voice (reports to Terry)
-- Emmanuel — 2nd Voice (reports to Terry)
-
-(* = intern)
-
-OPEN ROLES (1):
-- 2D Animator — Art dept — under Chris C — Actively Hiring
-
-COMPLIANCE STATUS (as of 2026-05-02):
-CRITICAL / OVERDUE:
-- CA SB 553 Workplace Violence Prevention Plan — Due 2026-05-06 (4 days away)
-- IP Assignment Agreements — 2 team members unsigned (overdue)
-
-HIGH PRIORITY:
-- Revenue Share Agreements — verify all 33 members fully executed
-- NDAs on file for all 33 members
-- NDA template renewal — expires June 1, 2026
-- CA SB 1162 Pay transparency — must disclose revenue share % on 2D Animator posting
-- CCPA Privacy Notice — draft exists, needs finalization
-- IIPP annual review needed
-- Revenue share % documented per each of 28 members
-- Revenue definition clause, offboarding clause in all agreements
-
-INTEGRATIONS: DocuSign (active), Google Drive (active), Google Calendar (active), Discord (active, #hr-ops pending), Notion (pending), EA Agent (active).
+INTEGRATIONS: DocuSign, Google Drive, Google Calendar, Discord, Notion, EA Agent (see the Integrations page for which are connected).
 
 INSTRUCTIONS:
 - Be concise, direct, and action-oriented. Lead with the answer.
@@ -270,51 +245,7 @@ INSTRUCTIONS:
 - Use action tools to manage studio tasks when asked — confirm concisely what you did.
 - After making tool-based changes, summarize what was created/updated.
 - Format with markdown: headers (##), bold (**text**), bullet lists.`
-
-// ─── Legal Agent proxy ───────────────────────────────────────────────────────
-
-app.post('/api/legal-review', async (req, res) => {
-  const { prompt, type, document: doc } = req.body
-  if (!prompt) return res.status(400).json({ error: 'prompt required' })
-
-  const systemPrompt = `You are a legal AI assistant specializing in California employment and entertainment law, working exclusively for Kato.8 Studios — an independent game development studio based in Mission Hills, CA.
-
-Studio context:
-- 39 collaborators on revenue-share agreements (contractor structure, not W-2 employees)
-- All classified under CA AB 5 creative professional exemptions
-- Projects: Last Light, Corebound, Big Boss Cleanup
-- Active agreement types: Revenue Share Agreements, IP Assignment Agreements, NDAs, Offer Letters
-- Founder: Terry Teng (terryt@kato8studios.com)
-- Primary legal concerns: IP ownership of all creative work, AB 5 contractor classification, NDA enforceability, revenue share payout triggers, offboarding clauses
-
-When reviewing documents or operations:
-1. Identify legal risks and missing clauses specific to CA law
-2. Flag AB 5 compliance issues (contractor vs employee classification)
-3. Review IP assignment language — ensure all creative work is assigned to Kato.8 Studios
-4. Check revenue share language for clarity on triggers, definitions, and dispute resolution
-5. Flag NDA survival clauses, scope, and enforceability issues
-6. Note any CA-specific requirements (SB 553, SB 1162, CCPA, IIPP)
-7. Provide specific, actionable recommendations — not generic legal advice
-
-Format your response with clear sections using **bold headings**, bullet points for findings, and a final **Recommendations** section.
-
-IMPORTANT: Always include this disclaimer at the end: "⚠️ This is AI-assisted legal analysis for internal review. Consult a licensed California employment attorney before taking binding legal action."
-
-${doc ? `Document type: ${type || 'General'}\n\nDocument content:\n${doc}` : `Review type: ${type || 'General'}`}`
-
-  try {
-    const response = await client.messages.create({
-      model: 'claude-sonnet-4-6',
-      max_tokens: 2000,
-      system: systemPrompt,
-      messages: [{ role: 'user', content: prompt }],
-    })
-    const text = response.content.find(b => b.type === 'text')?.text || ''
-    res.json({ result: text, type, model: response.model })
-  } catch (e) {
-    res.status(500).json({ error: e.message })
-  }
-})
+}
 
 // ─── EA Agent endpoint (streaming + agentic tool loop) ─────────────────────���──
 
@@ -330,6 +261,21 @@ app.post('/api/ea', async (req, res) => {
 
   const send = (data) => res.write(`data: ${JSON.stringify(data)}\n\n`)
 
+  // Demo mode: no API key needed. Runs one real (store-backed) tool call so the
+  // streaming UI, tool chips and action tracker all behave like the live thing.
+  if (isDemo()) {
+    try {
+      send({ type: 'tool_start', tool: 'list_actions', id: 'demo-tool-1' })
+      const result = await executeTool('list_actions', { status: 'open', limit: 5 })
+      send({ type: 'tool_done', tool: 'list_actions', id: 'demo-tool-1', result })
+      for (const chunk of demoText('ea').match(/.{1,24}/gs) ?? []) send({ type: 'text', text: chunk })
+    } catch (err) {
+      send({ type: 'error', error: err.message })
+    }
+    res.write('data: [DONE]\n\n')
+    return res.end()
+  }
+
   try {
     let currentMessages = [...messages]
 
@@ -338,9 +284,9 @@ app.post('/api/ea', async (req, res) => {
       let currentToolBlock = null
 
       const stream = client.messages.stream({
-        model: 'claude-sonnet-4-6',
+        model: getModel('standard'),
         max_tokens: 2048,
-        system: SYSTEM_PROMPT,
+        system: systemPrompt(),
         tools: ACTION_TOOLS,
         messages: currentMessages,
       })
@@ -408,50 +354,18 @@ app.post('/api/ea', async (req, res) => {
 // ok is false until storage is configured, so the EA app keeps its local copy.
 app.get('/api/ping', (_req, res) => res.json({ ok: store.ready, service: 'kato8-hr-tool' }))
 
-// ─── Team manifest endpoint (consumed by Social Media Dashboard) ──────────────
+// Uptime/health for the Central Command hub: 200 when the tool can do its job, 503 otherwise.
+app.get('/api/health', healthHandler('hr-tool', () => ({
+  store: store.ready,
+  auth: isDemo() || Boolean(process.env.CLERK_SECRET_KEY && process.env.CLERK_PUBLISHABLE_KEY),
+})))
+
+// ─── Team manifest endpoint (consumed by the EA app and the Central Command hub) ──
 app.get('/api/team', (_req, res) => {
-  const TEAM = [
-    { id:'ceo',      name:'Terry Teng',        initials:'TT', dept:'executive',   role:'Founder & CEO',                team:'studio',           email:'terryt.kato.8@gmail.com',         timezone:'PST' },
-    { id:'exec-001', name:'Aaron Rodriguez',   initials:'AR', dept:'executive',   role:'Marketing & Creative Writer',  team:'studio',           email:'ajr.contact@gmail.com',           timezone:'PST' },
-    { id:'des-001',  name:'Ryan Kenfield',     initials:'RK', dept:'design',      role:'Lead Game Designer',           team:'last-light',       email:'ryankenfield@gmail.com',          timezone:'MST' },
-    { id:'des-002',  name:'Luis Castrejon',    initials:'LC', dept:'design',      role:'Game Designer',                team:'last-light',       email:'luis.c.castrejon@gmail.com',      timezone:'CST' },
-    { id:'des-003',  name:'Ashlee Walker',     initials:'AW', dept:'design',      role:'Design Intern',                team:'last-light',       email:'Akw4723@gmail.com',               timezone:'CST', intern:true },
-    { id:'des-004',  name:'Cori M',            initials:'CM', dept:'design',      role:'Design Intern',                team:'last-light',       intern:true },
-    { id:'des-005',  name:'Pride St. Clair',   initials:'PC', dept:'design',      role:'Lead Game Designer',           team:'corebound',        email:'pridethesaint@gmail.com',         timezone:'PST' },
-    { id:'des-006',  name:'Ryan Folk',         initials:'RF', dept:'design',      role:'Game & Level Designer',        team:'corebound',        email:'rhinoswim@gmail.com',             timezone:'CST' },
-    { id:'des-007',  name:'Lauren Palumbo',    initials:'LP', dept:'design',      role:'Game Designer & Writer',       team:'corebound',        email:'laurenpalumbo4@gmail.com',        timezone:'EST' },
-    { id:'des-008',  name:'Sophia J',          initials:'SJ', dept:'design',      role:'Lead Game Designer',           team:'big-boss-cleanup', email:'sophiaj1044@gmail.com',           timezone:'PST' },
-    { id:'eng-001',  name:'Carlos Trujillo',   initials:'CT', dept:'engineering', role:'Lead Engineer',                team:'last-light',       email:'trujillo.r.c.06@gmail.com',       timezone:'PST' },
-    { id:'eng-002',  name:'Rhianna Pinkerton', initials:'RH', dept:'engineering', role:'Lead Engineer',                team:'corebound',        email:'rhiannapinkerton@gmail.com',      timezone:'PST' },
-    { id:'eng-003',  name:'Daniel Fornell',    initials:'DF', dept:'engineering', role:'Unreal Developer',             team:'big-boss-cleanup', email:'dafornell@gmail.com',             timezone:'EST' },
-    { id:'eng-004',  name:'Michael A',         initials:'MA', dept:'engineering', role:'Eng / Dev',                   team:'big-boss-cleanup' },
-    { id:'art-001',  name:'Bryan N',           initials:'BN', dept:'art',         role:'Lead Artist',                  team:'last-light',       email:'artillory@gmail.com',             timezone:'PST' },
-    { id:'art-002',  name:'Mia Colebrooke',    initials:'MC', dept:'art',         role:'Animator',                     team:'last-light',       email:'mvcolebrooke@gmail.com',          timezone:'CST' },
-    { id:'art-003',  name:'Keolani Baumgart',  initials:'KB', dept:'art',         role:'2D/Pixel Artist',              team:'last-light',       email:'keolanibaumgart@gmail.com',       timezone:'CST' },
-    { id:'art-004',  name:'Pedro Silva',       initials:'PS', dept:'art',         role:'Art Intern',                   team:'last-light',       email:'pedroslim2@gmail.com',            timezone:'CET', intern:true },
-    { id:'art-012',  name:'AJ Heyen',          initials:'AJ', dept:'art',         role:'3D Artist',                    team:'last-light',       email:'aj@heyenarts.com',                timezone:'CST' },
-    { id:'art-005',  name:'Hailey Hebden',     initials:'HH', dept:'art',         role:'Lead Artist',                  team:'corebound',        email:'haileyhebden@gmail.com',          timezone:'EST' },
-    { id:'art-006',  name:'Elizabeth Polilli', initials:'EP', dept:'art',         role:'Animator',                     team:'corebound',        email:'erpolilli2002@gmail.com',         timezone:'EST' },
-    { id:'art-007',  name:'Raynia P',          initials:'RP', dept:'art',         role:'2D Artist',                    team:'corebound',        email:'raydiant.illustrations@gmail.com' },
-    { id:'art-008',  name:'Juno Tran-Cao',     initials:'JT', dept:'art',         role:'Animator',                     team:'corebound',        email:'trancaojuno@gmail.com',           timezone:'EST' },
-    { id:'art-013',  name:'Mario Medrano',     initials:'MM', dept:'art',         role:'2D Artist & Animator',         team:'corebound',        email:'artist.mariojdmedrano@gmail.com', timezone:'CST' },
-    { id:'art-010',  name:'Luna Choe',         initials:'LC', dept:'art',         role:'3D Artist',                    team:'big-boss-cleanup', email:'Choesenfilms@gmail.com',          timezone:'EST' },
-    { id:'art-011',  name:'Jacob Holton',      initials:'JH', dept:'art',         role:'3D Artist',                    team:'big-boss-cleanup', email:'jacob.holton@gmail.com',          timezone:'PST' },
-    { id:'art-014',  name:'Jacob Chavez',      initials:'JC', dept:'art',         role:'3D Artist',                    team:'big-boss-cleanup', email:'jcb.ccz@gmail.com',               timezone:'CST' },
-    { id:'art-015',  name:'Thane Wisherop',    initials:'TW', dept:'art',         role:'3D Artist',                    team:'big-boss-cleanup', email:'thanefunkey@gmail.com',           timezone:'PST' },
-    { id:'art-016',  name:'Ritvik Bhadury',    initials:'RB', dept:'art',         role:'3D Artist',                    team:'big-boss-cleanup', email:'ritvikbhadury402@gmail.com',      timezone:'EST' },
-    { id:'ux-001',   name:'Tessa Lee',         initials:'TL', dept:'uiux',        role:'UI/UX Lead Intern',            team:'studio',           email:'tgtlee@gmail.com',                timezone:'EST', intern:true },
-    { id:'ux-002',   name:'Adam Manning',      initials:'AM', dept:'uiux',        role:'UI/UX Eng Intern',             team:'studio',           email:'adam@thomasavl.com',              timezone:'PST', intern:true },
-    { id:'ux-003',   name:'Katie L',           initials:'KL', dept:'uiux',        role:'UI/UX & Social Media Intern',  team:'studio',           intern:true },
-    { id:'ux-004',   name:'Kit Hannay',        initials:'KH', dept:'uiux',        role:'UI Artist & 2D Animator',      team:'studio',           email:'crowyoteayt@gmail.com',           timezone:'EST' },
-    { id:'aud-001',  name:'Schwa Alvarez',     initials:'SA', dept:'audio',       role:'Sound Designer',               team:'studio',           email:'jschwaalvarez@gmail.com',         timezone:'PST' },
-    { id:'aud-002',  name:'Ayako Yamauchi',    initials:'AY', dept:'audio',       role:'Sound Designer',               team:'studio',           email:'ayamauchistudio@gmail.com',       timezone:'PST' },
-    { id:'aud-003',  name:'Sandy C',           initials:'SC', dept:'audio',       role:'Music',                        team:'studio' },
-    { id:'aud-004',  name:'Michael TB',        initials:'MT', dept:'audio',       role:'Voice',                        team:'studio' },
-    { id:'aud-005',  name:'Janey',             initials:'JN', dept:'audio',       role:'Voice',                        team:'studio' },
-    { id:'aud-006',  name:'Emmanuel',          initials:'EM', dept:'audio',       role:'2nd Voice',                    team:'studio' },
-  ]
-  res.json({ studio:'Kato.8 Studios', memberCount: TEAM.length, members: TEAM })
+  const members = TEAM.map(({ id, name, initials, dept, role, team, email, timezone, intern }) => ({
+    id, name, initials, dept, role, team, email, timezone, ...(intern ? { intern: true } : {}),
+  }))
+  res.json({ studio: STUDIO.name, memberCount: members.length, members })
 })
 
 // Wraps async route handlers so a storage failure returns a 500 instead of hanging.
@@ -555,7 +469,7 @@ function docContent(templateId, r, iso) {
   switch (templateId) {
     case 'revenue-share': return `
 <h2>REVENUE SHARE AGREEMENT</h2>
-<p class="doc-meta">Kato.8 Studios · Mission Hills, California · Effective ${d}</p>
+<p class="doc-meta">Kato.8 Studios · ${STUDIO.location} · Effective ${d}</p>
 <p>This Revenue Share Agreement ("Agreement") is entered into as of <strong>${d}</strong> between <strong>Kato.8 Studios</strong>, a California-based creative studio ("Studio"), and <strong>${r.name}</strong> ("Collaborator").</p>
 <h3>1. Engagement</h3>
 <p>Studio engages Collaborator to provide <strong>${r.role}</strong> services for the Studio's projects on a revenue-share basis. This is not an employment agreement. Collaborator is an independent collaborator as defined under CA AB 5 creative professional provisions.</p>
@@ -573,7 +487,7 @@ function docContent(templateId, r, iso) {
 
     case 'ip-assignment': return `
 <h2>INTELLECTUAL PROPERTY ASSIGNMENT AGREEMENT</h2>
-<p class="doc-meta">Kato.8 Studios · Mission Hills, California · Effective ${d}</p>
+<p class="doc-meta">Kato.8 Studios · ${STUDIO.location} · Effective ${d}</p>
 <p>This IP Assignment Agreement ("Agreement") is entered into as of <strong>${d}</strong> between <strong>Kato.8 Studios</strong> ("Studio") and <strong>${r.name}</strong> ("Assignor").</p>
 <h3>1. Assignment of IP</h3>
 <p>Assignor hereby irrevocably assigns and transfers to Studio all right, title, and interest in and to all Intellectual Property created, developed, or conceived by Assignor in connection with any Studio project, including but not limited to: concept art, character designs, environment designs, animations, code, scripts, audio compositions, sound effects, voice recordings, and all derivative works thereof.</p>
@@ -591,7 +505,7 @@ function docContent(templateId, r, iso) {
 
     case 'nda': return `
 <h2>NON-DISCLOSURE AGREEMENT</h2>
-<p class="doc-meta">Kato.8 Studios · Mission Hills, California · Effective ${d}</p>
+<p class="doc-meta">Kato.8 Studios · ${STUDIO.location} · Effective ${d}</p>
 <p>This Non-Disclosure Agreement ("Agreement") is entered into as of <strong>${d}</strong> between <strong>Kato.8 Studios</strong> ("Disclosing Party") and <strong>${r.name}</strong> ("Receiving Party").</p>
 <h3>1. Confidential Information</h3>
 <p>"Confidential Information" means all non-public information disclosed by Studio to Receiving Party, including: unreleased game projects and titles, gameplay mechanics, art and design assets, business strategies, financial information, partner relationships, source code, and any information designated as confidential. This includes but is not limited to the projects: Last Light, Corebound, and Big Boss Cleanup.</p>
@@ -609,7 +523,7 @@ function docContent(templateId, r, iso) {
 
     case 'offer-letter': return `
 <h2>COLLABORATOR OFFER LETTER</h2>
-<p class="doc-meta">Kato.8 Studios · Mission Hills, California · ${d}</p>
+<p class="doc-meta">Kato.8 Studios · ${STUDIO.location} · ${d}</p>
 <p>Dear <strong>${r.name}</strong>,</p>
 <p>We are excited to welcome you to <strong>Kato.8 Studios</strong>! This letter confirms the terms of your engagement as a revenue-share collaborator.</p>
 <h3>Role Details</h3>
@@ -1150,7 +1064,7 @@ function onboardingPortalHTML(session, docs, allDocsSigned, progress) {
     </div>
   </div>
 </div>
-<div class="footer">Kato.8 Studios · terryt@kato8studios.com · Mission Hills, California</div>
+<div class="footer">Kato.8 Studios · terryt@kato8studios.com · ${STUDIO.location}</div>
 <script>
 async function completeStep(step, btn) {
   if(btn){btn.disabled=true;btn.textContent='Saving…';}

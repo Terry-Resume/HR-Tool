@@ -9,3 +9,7 @@ signing.json
 onboarding.json
 settings.json
 .vercel
+.env.*
+!.env.example
+*.log
+.DS_Store

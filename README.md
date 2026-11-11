@@ -1,6 +1,39 @@
 # Kato.8 Studios — HR Command Center
 
-Internal HR platform for Kato.8 Studios. Built for a revenue-share team operating out of Mission Hills, CA.
+People operations for a revenue-share game studio: roster, org chart, a 20-item California compliance checklist,
+onboarding workflows, document signing, a handbook library and an AI Executive Assistant that can read and
+change the studio's action items.
+
+> Part of the **Kato.8 internal-tools suite** (ten tools plus the [`central-command`](https://github.com/Terry-Resume/central-command)
+> hub), all built on [`@kato8/core`](https://github.com/Terry-Resume/kato8-core) for auth, model config and shared data.
+> The public build runs entirely on a **fictional 39-person studio** in demo mode, with no keys or real records.
+
+## Try it (no accounts, no keys)
+
+```bash
+npm install
+KATO8_DEMO=1 VITE_KATO8_DEMO=1 npm run dev     # UI on :5173, API on :3001
+```
+
+A banner at the bottom of the screen switches between `super_admin`, `team_lead`, `social_media_manager` and `member`.
+The server applies the same 401/403 rules as production, so switching to `member` shows the real access model
+(members can read the team and action items; only leads can edit actions; only admins reach signing, onboarding, Drive and the EA).
+Demo data lives in memory and is reset on restart.
+
+## Access control
+
+Every `/api` route verifies a Clerk session token and the user's `publicMetadata.role` through `@kato8/core/server`.
+The check **fails closed**: if Clerk is not configured the API answers `503`, never "allowed".
+
+| Route group | Roles |
+| --- | --- |
+| `GET /api/team`, `/api/summary`, `/api/actions` | super_admin, team_lead, social_media_manager, member |
+| `POST/PATCH/DELETE /api/actions*` | super_admin, team_lead |
+| Everything else under `/api` (signing admin, onboarding, Drive, EA agent) | super_admin |
+| `/api/health`, `/api/ping`, `/sign/*`, `/api/signing/token/*`, `/onboard/*`, `/auth/google/callback` | public (token- or state-protected) |
+
+Because the API enforces roles itself, Vercel Deployment Protection is defence in depth rather than the only gate, and the
+tokenised signing and onboarding links can live on the same deployment.
 
 ## Stack
 
@@ -49,49 +82,38 @@ between users or devices.
 | EA Agent | ✅ Active | AI automation across all modules |
 | Notion | 🔧 Setup needed | Hiring pipeline (replaces Greenhouse) |
 
-## Important notes
+## Environment
 
-- **Access control:** In-app Clerk sign-in has been removed. The internal Vercel project must have Deployment Protection enabled for **All Deployments** with Vercel Authentication before deploying. Vercel project protection is not configured by this repository. Do not attach a public production domain or deploy without that protection. Public signing/onboarding links must be hosted on a separate public project; this repository's token routes are not isolated from the internal app.
-- **No payroll module** — team is currently on revenue share only. Gusto/ADP integration will be added when transitioning to W-2 employees.
-- **No Greenhouse** — hiring pipeline runs through Notion at current team size (3 open roles).
-- **Primary comms: Discord** — all HR notifications route to Discord, not Slack.
-- **DocuSign documents already set up**: Revenue Share Agreement, IP Assignment, NDA, Offer Letter Template.
+| Variable | Purpose |
+| --- | --- |
+| `CLERK_PUBLISHABLE_KEY`, `CLERK_SECRET_KEY` | Verify sessions and read roles (server). `VITE_CLERK_PUBLISHABLE_KEY` for the browser |
+| `ANTHROPIC_API_KEY` | EA agent. The model comes from `ANTHROPIC_MODEL` (default set in `@kato8/core`), never from the client |
+| `BLOB_READ_WRITE_TOKEN` | Private Vercel Blob store for records (file storage locally) |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `APP_URL` | Optional Drive integration |
+| `KATO8_DEMO` / `VITE_KATO8_DEMO` | Demo mode. Ignored whenever `CLERK_SECRET_KEY` is set |
 
-## Getting started
+See `.env.example`.
 
-```bash
-npm install
-npm run dev
-```
-
-Local development has no sign-in gate. Only run it on a trusted machine/network
-with local data, and do not expose the development server to the internet.
-
-## Build
+## Develop
 
 ```bash
+npm test        # node:test: role matrix, public routes, fail-closed behaviour (spawns the real server)
+npm run lint
 npm run build
 ```
 
-Output goes to `dist/`. Deploy to Vercel, Netlify, or any static host.
+## Security notes
 
-## Folder structure
-
-```
-src/
-  components/     # Shared UI components (Sidebar, UI primitives)
-  data/           # Studio data — team, compliance, integrations
-  pages/          # One file per module
-  App.jsx         # Root router
-  index.css       # Global styles + CSS variables
-```
+- One high-severity advisory chain (`zod` via `@vercel/blob`) has no non-breaking fix upstream; it affects schema validation inside Vercel's own client, not request handling here. CI fails on critical advisories only.
+- Profile edits, membership-review acknowledgements and offboarding checklist state are stored in browser local storage and are not shared between users.
+- Real deployments keep records in the private Blob store; none of the demo roster is real.
 
 ## EA Agent integration
 
-The EA agent connects via the Anthropic API. To wire up automated workflows:
+The EA agent streams from `POST /api/ea` and calls the same action-tracker tools as the standalone Executive Assistant app
+(which syncs with this API's `/api/actions`). See `src/pages/EAAgent.jsx` for the quick commands.
+Legal review lives in the Legal Agent tool; this app no longer carries a duplicate endpoint.
 
-1. **DocuSign webhook** → `POST /api/ea/docusign-event` — fires when documents are signed
-2. **Discord webhook** → set `DISCORD_WEBHOOK_URL` env var for #hr-ops notifications
-3. **Google Drive** — already connected via MCP
+## License
 
-See `/src/pages/EAAgent.jsx` for the full list of EA workflows.
+MIT. All people and records in the demo are invented.

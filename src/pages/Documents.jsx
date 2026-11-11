@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { DOCUMENTS } from '../data/studioData.js'
-import { PageHeader, PageContent, Card, CardHeader, Button, StatusBadge, Tag } from '../components/UI.jsx'
+import { PageHeader, PageContent, Card, CardHeader, Button, StatusBadge } from '../components/UI.jsx'
 import styles from './Pages.module.css'
 
 const ICONS = { template: '📄', policy: '📋', reference: '📁' }
