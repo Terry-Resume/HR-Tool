@@ -7,7 +7,7 @@ import styles from '../pages/Pages.module.css'
 const AVATAR_COLORS = ['purple', 'teal', 'amber', 'coral', 'blue', 'purple']
 const DEPT_COLORS = { executive:'purple', design:'teal', engineering:'blue', art:'amber', uiux:'purple', audio:'coral' }
 const DEPT_LABELS = { executive:'Executive', design:'Design', engineering:'Engineering', art:'Art', uiux:'UI/UX', audio:'Audio & Voice' }
-const TEAM_COLORS = { studio:'purple', 'last-light':'teal', corebound:'blue', 'big-boss-cleanup':'amber' }
+const TEAM_COLORS = { studio:'purple', 'ember-coast':'teal', deepwell:'blue', 'closing-shift':'amber' }
 const DEPTS = ['executive','design','engineering','art','uiux','audio']
 const TIMEZONES = ['PT (UTC-8)','MT (UTC-7)','CT (UTC-6)','ET (UTC-5)','GMT (UTC+0)','BST (UTC+1)','IST (UTC+5:30)','JST (UTC+9)','AEST (UTC+10)']
 const STATUSES = ['active','onboarding','on-leave','former']

@@ -3,7 +3,8 @@ import { ONBOARDING_PHASES, TEAMS } from '../data/studioData.js'
 import { PageHeader, PageContent, Card, CardHeader, Button, EATrigger, Grid } from '../components/UI.jsx'
 import styles from './Pages.module.css'
 
-import { API, apiFetch } from '../api.js'
+import { apiFetch, useCollection } from '../../studio/react.jsx'
+import { signUrl } from './Sign.jsx'
 
 const DEPT_LABELS = {
   executive:'Executive', design:'Design', engineering:'Engineering',
@@ -16,12 +17,6 @@ const OWNER_COLORS = {
 }
 const PHASE_ICONS = { pre:'📋', day1:'🤝', week1:'🚀', day30:'✅' }
 
-const EA_ACTIONS = {
-  pre: 'Draft the pre-hire welcome package for a new Kato.8 Studios collaborator — Discord invite, Google Workspace setup, and agreement bundle',
-  day1: 'Create the Day 1 onboarding itinerary for a new Kato.8 Studios collaborator including all required agreements',
-  week1: 'Draft 30-60-90 day goals for a new creative collaborator at Kato.8 Studios',
-  day30: 'Draft the 30-day check-in meeting agenda and experience survey for Kato.8 Studios',
-}
 
 // ─── New Onboarding Modal ─────────────────────────────────────────────────────
 
@@ -96,12 +91,12 @@ function WelcomePackageModal({ session, packageData, onClose }) {
   const [copiedLink, setCopiedLink] = useState(false)
   const [copiedEmail, setCopiedEmail] = useState(false)
 
-  const portalUrl = `${API}/onboard/${packageData.token}`
+  const portalUrl = signUrl(packageData.token)
 
   const emailText =
 `Hi ${session.name},
 
-Welcome to Kato.8 Studios! We're thrilled to have you joining as ${session.role}${session.team ? ` on the ${TEAMS.find(t => t.id === session.team)?.label || session.team} team` : ''}.
+Welcome to Lantern Row Games! We're thrilled to have you joining as ${session.role}${session.team ? ` on the ${TEAMS.find(t => t.id === session.team)?.label || session.team} team` : ''}.
 
 To complete your onboarding, please use the personalized portal link below. You'll be guided through:
 
@@ -110,13 +105,13 @@ To complete your onboarding, please use the personalized portal link below. You'
   3. Reading the welcome material
   4. Getting added to your team meetings
 
-Your onboarding portal: ${portalUrl}
+Your first agreement to sign: ${portalUrl}
 
-If you have any questions, reach out to Terry Teng at terryt@kato8studios.com or on Discord.
+If you have any questions, reach out to Maren Sato at maren.sato@lanternrow.example or on Discord.
 
 Welcome to the team — we're excited to build together!
 
-— Terry & the Kato.8 crew`
+Maren and the Lantern Row crew`
 
   const copy = (text, setFn) => {
     navigator.clipboard.writeText(text)
@@ -133,11 +128,11 @@ Welcome to the team — we're excited to build together!
         </div>
         <div className={styles.modalBody}>
           <div style={{ background:'var(--k8-teal-light)', borderRadius:'var(--radius-md)', padding:'12px 14px', fontSize:12, color:'var(--k8-teal)', lineHeight:1.6 }}>
-            <strong>✓ Package ready.</strong> Revenue Share Agreement, IP Assignment, and NDA were automatically created and linked to the portal. The new hire signs directly in their browser.
+            <strong>✓ Package ready.</strong> Revenue Share Agreement, IP Assignment, and NDA are waiting in Signing.
           </div>
 
           <div className={styles.formRow}>
-            <label>Onboarding Portal Link</label>
+            <label>First agreement to sign</label>
             <div className={styles.signLinkRow}>
               <input readOnly value={portalUrl} className={styles.signLinkInput} />
               <button className={styles.signCopyBtn} onClick={() => copy(portalUrl, setCopiedLink)}>
@@ -165,7 +160,7 @@ Welcome to the team — we're excited to build together!
               {copiedEmail ? '✓ Copied!' : 'Copy email text'}
             </button>
             <a
-              href={`mailto:${session.email || ''}?subject=Welcome to Kato.8 Studios — Your Onboarding Portal&body=${encodeURIComponent(emailText)}`}
+              href={`mailto:${session.email || ''}?subject=Welcome to Lantern Row Games — Your Onboarding Portal&body=${encodeURIComponent(emailText)}`}
               style={{ textDecoration:'none' }}
             >
               <button className={styles.btnSubmit} style={{ background:'var(--k8-teal)' }}>
@@ -182,8 +177,8 @@ Welcome to the team — we're excited to build together!
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function Onboarding() {
-  const [sessions, setSessions] = useState([])
-  const [activeSessionId, setActiveSessionId] = useState(null)
+  const [sessions, setSessions] = useCollection('onboarding')
+  const [activeSessionId, setActiveSessionId] = useState(sessions[0]?.id ?? null)
   const [activePhase, setActivePhase] = useState('pre')
   const [showNewModal, setShowNewModal] = useState(false)
   const [packageData, setPackageData] = useState({})   // { [sessionId]: serverData }
@@ -192,7 +187,7 @@ export default function Onboarding() {
 
   const addSession = form => {
     const s = { id: Date.now(), ...form, checked: {} }
-    setSessions(p => [...p, s])
+    setSessions(p => [...p, s], `Started onboarding ${s.name}`)
     setActiveSessionId(s.id)
     setActivePhase('pre')
   }
@@ -375,10 +370,7 @@ export default function Onboarding() {
                   )
                 })}
               </Grid>
-              <EATrigger
-                label={`EA Agent: ${EA_ACTIONS[activePhase]?.slice(0, 80)}…`}
-                prompt={`${EA_ACTIONS[activePhase]} — for ${session.name}, ${session.role}`}
-              />
+              <EATrigger task={`${phase.title}: ${session.name}`} />
             </Card>
 
             <div className={styles.progressSection}>

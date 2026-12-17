@@ -2,7 +2,8 @@ import { useState, useEffect, useCallback } from 'react'
 import { PageHeader, PageContent, Card, Tag, Button } from '../components/UI.jsx'
 import styles from './Pages.module.css'
 
-import { API, apiFetch } from '../api.js'
+import { apiFetch } from '../../studio/react.jsx'
+import { signUrl } from './Sign.jsx'
 
 const TEMPLATES = [
   {
@@ -15,7 +16,7 @@ const TEMPLATES = [
     id: 'ip-assignment',
     label: 'IP Assignment Agreement',
     icon: '⚖️',
-    desc: 'Assigns all creative work produced for Kato.8 Studios. Critical for all collaborators.',
+    desc: 'Assigns all creative work produced for Lantern Row Games. Critical for all collaborators.',
   },
   {
     id: 'nda',
@@ -40,8 +41,8 @@ const DEPT_LABELS = {
 }
 
 const TEAM_LABELS = {
-  studio: 'General Studio', 'last-light': 'Last Light',
-  corebound: 'Corebound', 'big-boss-cleanup': 'Big Boss Cleanup',
+  studio: 'General Studio', 'ember-coast': 'Ember Coast',
+  deepwell: 'Deepwell', 'closing-shift': 'Closing Shift',
 }
 
 function CreateModal({ onClose, onCreated }) {
@@ -58,7 +59,7 @@ function CreateModal({ onClose, onCreated }) {
 
   const set = (k, v) => setForm(p => ({ ...p, [k]: v }))
   const valid2 = form.recipientName.trim() && form.recipientEmail.trim() && form.role.trim()
-  const sigUrl = created ? `${API}/sign/${created.token}` : ''
+  const sigUrl = created ? signUrl(created.token) : ''
   const needsRevShare = template?.id === 'revenue-share' || template?.id === 'offer-letter'
 
   const create = async () => {
@@ -234,7 +235,7 @@ function CreateModal({ onClose, onCreated }) {
             </div>
             <p style={{ fontSize: 12, color: 'var(--text-secondary)', lineHeight: 1.6, margin: 0 }}>
               Send this link to <strong>{created.recipientEmail}</strong>. They'll see the full
-              document and sign with a canvas signature pad — no account needed.
+              document and can sign it without an account. In this demo the link only works in your own browser.
             </p>
             <div className={styles.modalFooter}>
               <button className={styles.btnCancel} onClick={onClose}>Done</button>
@@ -278,7 +279,7 @@ export default function Signing() {
   }
 
   const copyLink = (token, id) => {
-    navigator.clipboard.writeText(`${API}/sign/${token}`)
+    navigator.clipboard.writeText(signUrl(token))
     setCopiedId(id)
     setTimeout(() => setCopiedId(null), 2500)
   }
@@ -298,7 +299,7 @@ export default function Signing() {
       )}
       <PageHeader
         title="Document Signing"
-        subtitle={`${counts.pending} awaiting signature · ${counts.signed} signed · Kato.8 in-house platform`}
+        subtitle={`${counts.pending} awaiting signature, ${counts.signed} signed`}
         actions={
           <Button variant="primary" size="sm" onClick={() => setShowCreate(true)}>
             + Create Document
@@ -368,8 +369,7 @@ export default function Signing() {
                     </div>
                     <div className={styles.signDocMeta}>
                       {doc.recipientName}
-                      {doc.recipientEmail && ` · ${doc.recipientEmail}`}
-                      {doc.role && ` · ${doc.role}`}
+                      {doc.role && `, ${doc.role}`}
                     </div>
                     <div className={styles.signDocTags}>
                       <Tag color={STATUS_COLOR[doc.status] || 'default'}>
@@ -393,7 +393,7 @@ export default function Signing() {
                     {doc.token && (
                       <button
                         className={styles.signActionBtn}
-                        onClick={() => window.open(`${API}/sign/${doc.token}`, '_blank')}
+                        onClick={() => window.open(signUrl(doc.token), '_blank')}
                       >
                         View
                       </button>

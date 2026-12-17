@@ -1,0 +1,9 @@
+/* Suite look: shared palette, type and spacing from the Studio tools design. */
+:root {
+  --k8-accent: var(--sr-people); --k8-accent-light: #DDEFF0; --k8-accent-dark: #07545A; --k8-teal: var(--sr-people); --k8-teal-light: #DDEFF0; --k8-amber: var(--sr-warn); --k8-amber-light: var(--sr-warn-soft);
+  --k8-danger: var(--sr-bad); --k8-danger-light: var(--sr-bad-soft); --k8-blue: var(--sr-plan); --k8-blue-light: #E3E8FA;
+  --bg-primary: #fff; --bg-secondary: #F5F7FA; --bg-tertiary: var(--sr-paper); --text-primary: var(--sr-ink); --text-secondary: var(--sr-muted); --text-tertiary: var(--sr-muted);
+  --border-light: var(--sr-line); --border-medium: var(--sr-line); --border-strong: #BCC4D4; --shadow-sm: none;
+}
+body { font-family: var(--sr-body); font-size: 15px; }
+h1, h2, h3 { font-family: var(--sr-display); letter-spacing: -.015em; }

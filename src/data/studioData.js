@@ -1,20 +1,10 @@
-// Studio data for the HR platform.
-//
-// The roster, project teams, open roles and org chart come from @kato8/core, the
-// same fictional demo studio every other Kato.8 tool reads, so the numbers in
-// the dashboard, the org chart, the EA prompt and the hub can never disagree.
-// Real deployments keep their data in the private HR store, not in this repo.
-import { TEAM as ACTIVE_TEAM, FORMER_MEMBERS, TEAMS, OPEN_ROLES, ORG } from '@kato8/core'
-
-// Former members stay in the list (status: 'former') so the membership-review
-// and offboarding flows have something to act on.
-export const TEAM = [...ACTIVE_TEAM, ...FORMER_MEMBERS]
-export { TEAMS, OPEN_ROLES, ORG }
-
+// Reference content for the People app. The roster, openings and org chart are
+// live shared data (see profiles.js and the studio kit).
+export { TEAMS } from '../../studio/index.js'
 
 // ─── COMPLIANCE ───────────────────────────────────────────────────────────────
 export const COMPLIANCE_ITEMS = [
-  { id:'c-001', cat:'employment', title:'Update handbook — CA SB 553 (Workplace Violence Prevention)', desc:'All CA employers need a written Workplace Violence Prevention Plan. Must include incident response and investigation procedures.', priority:'critical', due:'2026-05-06', done:false },
+  { id:'c-001', cat:'employment', title:'Update handbook — CA SB 553 (Workplace Violence Prevention)', desc:'All CA employers need a written Workplace Violence Prevention Plan. Must include incident response and investigation procedures.', priority:'critical', due:null, done:false },
   { id:'c-002', cat:'employment', title:'Pay transparency policy — CA SB 1162', desc:'All CA job postings must include pay scale ranges. Revenue share % counts as compensation — must be disclosed on all listings.', priority:'high', due:null, done:false },
   { id:'c-003', cat:'employment', title:'FLSA exempt / non-exempt classification review', desc:'All team members correctly classified. Revenue share collaborators documented per CA AB 5 contractor tests.', priority:'done', due:null, done:true },
   { id:'c-004', cat:'employment', title:'CA AB 5 independent contractor classification', desc:'All revenue share participants reviewed against AB 5 ABC test. Creative professional exemptions documented.', priority:'done', due:null, done:true },
@@ -43,10 +33,10 @@ export const ONBOARDING_PHASES = [
     desc:'Everything to complete before the new collaborator\'s first day. Strong pre-hire prevents chaotic Day 1s.',
     tasks:[
       { id:'ob-01', title:'Send Revenue Share Agreement for signature', desc:'Send via the signing portal. Include % terms, payout triggers, IP clause, and offboarding terms. Do not start work until signed.', owner:'HR' },
-      { id:'ob-02', title:'Send IP Assignment Agreement', desc:'All creative work produced must be legally assigned to Kato.8 Studios. Critical — send via the signing portal alongside Revenue Share.', owner:'HR' },
+      { id:'ob-02', title:'Send IP Assignment Agreement', desc:'All creative work produced must be legally assigned to Lantern Row Games. Critical — send via the signing portal alongside Revenue Share.', owner:'HR' },
       { id:'ob-03', title:'Send NDA', desc:'Current NDA template. Covers studio projects, client relationships, and unreleased work.', owner:'HR' },
       { id:'ob-04', title:'Discord invite — all relevant channels', desc:'Add to #general, #creative or relevant dept channel, #projects, and DM with welcome context.', owner:'IT' },
-      { id:'ob-05', title:'Google Workspace account setup', desc:'Create @kato8studios.com email. Add to relevant Drive folders: projects, assets, style guides, handbooks.', owner:'IT' },
+      { id:'ob-05', title:'Google Workspace account setup', desc:'Create @lanternrow.example email. Add to relevant Drive folders: projects, assets, style guides, handbooks.', owner:'IT' },
       { id:'ob-06', title:'Assign onboarding buddy', desc:'Pair with an experienced team member in the same department. Brief the buddy on their role.', owner:'Manager' },
     ],
   },
@@ -84,95 +74,3 @@ export const ONBOARDING_PHASES = [
   },
 ]
 
-// ─── INTEGRATIONS ─────────────────────────────────────────────────────────────
-export const INTEGRATIONS = [
-  {
-    id:'signing', name:'In-House Signing', category:'e-Signatures', status:'active', priority:1, icon:'✍️', color:'#FAEEDA',
-    desc:'Native signing platform built into the HR Tool. Revenue Share, IP Assignment, NDA, and Offer Letters — sent and signed in the browser.',
-    capabilities:['Revenue Share Agreements','IP Assignments','NDAs','Offer Letters','Audit trail'],
-    setupSteps:[
-      { done:true,  text:'Signing platform live at /signing' },
-      { done:true,  text:'Revenue Share Agreement template active' },
-      { done:true,  text:'IP Assignment template active' },
-      { done:true,  text:'NDA template active' },
-      { done:false, text:'Auto-file signed docs to Google Drive /HR/Signed/' },
-    ],
-  },
-  {
-    id:'gdrive', name:'Google Drive', category:'Document Storage', status:'active', priority:1, icon:'📁', color:'#E1F5EE',
-    desc:'HR document backbone. All agreements, templates, compliance docs, and member files stored here with role-based access.',
-    capabilities:['Document storage','Template library','Signed agreement archive','EA agent read access'],
-    setupSteps:[
-      { done:true,  text:'Connected to EA Agent' },
-      { done:true,  text:'HR folder structure created' },
-      { done:false, text:'Auto-receive signed docs from signing platform' },
-      { done:false, text:'Expiry tracking sheet for agreements' },
-    ],
-  },
-  {
-    id:'gcal', name:'Google Calendar', category:'Scheduling', status:'active', priority:1, icon:'📅', color:'#E6F1FB',
-    desc:'Powers all HR scheduling — onboarding milestones, compliance deadlines, performance check-ins, review cycles.',
-    capabilities:['Compliance deadline tracking','Onboarding milestones','Review cycles','EA scheduling'],
-    setupSteps:[
-      { done:true,  text:'Connected to EA Agent' },
-      { done:false, text:'Compliance deadline calendar created' },
-      { done:false, text:'Onboarding milestone events for new hires' },
-    ],
-  },
-  {
-    id:'social-dash', name:'Social Media Dashboard', category:'Marketing', status:'active', priority:2, icon:'📊', color:'#E1F5EE',
-    desc:'Kato.8 Studios social media command center. Team data, assignees, and content pipeline sync with the HR platform.',
-    capabilities:['Team member sync','Content calendar','Platform analytics','AI content agent'],
-    setupSteps:[
-      { done:true,  text:'Social Media Dashboard deployed' },
-      { done:true,  text:'Team data endpoint at /api/team' },
-      { done:false, text:'Live assignee sync from HR Tool' },
-      { done:false, text:'Social media metrics feed into team dashboard' },
-    ],
-  },
-  {
-    id:'discord', name:'Discord', category:'Team Communications', status:'active', priority:2, icon:'💬', color:'#EEEDFE',
-    desc:'Primary team communication platform. HR notifications, onboarding welcome, and EA Agent announcements route through Discord.',
-    capabilities:['HR notifications','Onboarding announcements','EA Agent alerts','Team comms'],
-    setupSteps:[
-      { done:true,  text:'#general channel active' },
-      { done:false, text:'Create private #hr-ops channel (HR + Studio Head only)' },
-      { done:false, text:'Connect EA Agent via Discord webhook' },
-      { done:false, text:'Set compliance deadline bot reminders' },
-    ],
-  },
-  {
-    id:'ea-agent', name:'Executive Assistant Agent', category:'AI Automation', status:'active', priority:1, icon:'◈', color:'#E1F5EE',
-    desc:'AI agent with full read/write access to the HR platform. Handles drafting, scheduling, compliance monitoring, and onboarding workflows.',
-    capabilities:['Draft agreements','Schedule reviews','Compliance monitoring','Onboarding automation','Discord alerts'],
-    setupSteps:[
-      { done:true,  text:'Connected to HR platform' },
-      { done:true,  text:'Google Drive access active' },
-      { done:true,  text:'Google Calendar access active' },
-      { done:false, text:'Connect Discord webhook' },
-      { done:false, text:'Signing platform event webhooks' },
-    ],
-  },
-  {
-    id:'notion', name:'Notion', category:'ATS / Project Tracking', status:'pending', priority:2, icon:'📋', color:'#F1EFE8',
-    desc:'Lightweight applicant tracker for open roles. Notion board handles pipeline, portfolio review, and candidate notes.',
-    capabilities:['Hiring pipeline','Portfolio review','Interview notes','Candidate tracking'],
-    setupSteps:[
-      { done:false, text:'Create Hiring Pipeline database in Notion' },
-      { done:false, text:'Add columns: Applied, Screen, Portfolio Review, Interview, Offer, Hired/Passed' },
-      { done:false, text:'Create role pages for open roles' },
-      { done:false, text:'Add pay range field per SB 1162' },
-    ],
-  },
-]
-
-// ─── DOCUMENTS ────────────────────────────────────────────────────────────────
-export const DOCUMENTS = [
-  { id:'doc-001', name:'Revenue Share Agreement — Template', type:'template', status:'current',      location:'Signing Platform', updated:'2026-04-01' },
-  { id:'doc-002', name:'IP Assignment Agreement — Template', type:'template', status:'pending-sigs', location:'Signing Platform', updated:'2026-04-01', note:'Pending signatures' },
-  { id:'doc-003', name:'NDA — Studio Standard',             type:'template', status:'expiring',     location:'Signing Platform', updated:'2025-06-01', note:'Expires Jun 1, 2026' },
-  { id:'doc-004', name:'Offer Letter Template — Revenue Share', type:'template', status:'current',  location:'Signing Platform', updated:'2026-03-15' },
-  { id:'doc-005', name:'Employee Handbook v2.1',            type:'policy',   status:'needs-update', location:'Google Drive',     updated:'2025-11-01', note:'CA SB 553 section needed' },
-  { id:'doc-006', name:'CCPA Privacy Notice — Draft',       type:'policy',   status:'draft',        location:'Google Drive',     updated:'2026-04-20' },
-  { id:'doc-007', name:'Job Description Library',           type:'reference', status:'current',     location:'Google Drive',     updated:'2026-04-28' },
-]
