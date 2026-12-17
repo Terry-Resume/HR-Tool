@@ -4,16 +4,16 @@ export const HANDBOOKS = [
   {
     id: 'studio',
     title: 'Studio Handbook',
-    subtitle: 'Kato.8 Studios — Revenue Share Collaborator Guide',
+    subtitle: 'Lantern Row Games — Revenue Share Collaborator Guide',
     lastUpdated: '2026-05-04',
     sections: [
       {
         id: 'welcome',
-        title: 'Welcome to Kato.8 Studios',
+        title: 'Welcome to Lantern Row Games',
         content: [
           {
             type: 'para',
-            text: 'Kato.8 Studios is a revenue-share creative studio based in Mission Hills, CA. We build games across three active projects — Last Light, Corebound, and Big Boss Cleanup — and we grow by bringing talented collaborators into our creative process.',
+            text: 'Lantern Row Games is a revenue-share creative studio based in Los Angeles, CA. We build games across three active projects — Ember Coast, Deepwell, and Closing Shift — and we grow by bringing talented collaborators into our creative process.',
           },
           {
             type: 'para',
@@ -31,7 +31,7 @@ export const HANDBOOKS = [
         content: [
           {
             type: 'para',
-            text: 'Kato.8 Studios compensates collaborators through a revenue share model. Your specific terms are documented in your individually signed Revenue Share Agreement. The following applies to all collaborators:',
+            text: 'Lantern Row Games compensates collaborators through a revenue share model. Your specific terms are documented in your individually signed Revenue Share Agreement. The following applies to all collaborators:',
           },
           {
             type: 'bullet',
@@ -65,11 +65,11 @@ export const HANDBOOKS = [
         content: [
           {
             type: 'para',
-            text: 'All work created for Kato.8 Studios — including concepts, designs, code, audio, and all derivative works — is the intellectual property of Kato.8 Studios. Your IP Assignment Agreement, signed before your first day, governs this assignment in full.',
+            text: 'All work created for Lantern Row Games — including concepts, designs, code, audio, and all derivative works — is the intellectual property of Lantern Row Games. Your IP Assignment Agreement, signed before your first day, governs this assignment in full.',
           },
           {
             type: 'bullet',
-            text: 'All creative work produced under your agreement is assigned to Kato.8 Studios.',
+            text: 'All creative work produced under your agreement is assigned to Lantern Row Games.',
           },
           {
             type: 'bullet',
@@ -95,7 +95,7 @@ export const HANDBOOKS = [
         content: [
           {
             type: 'para',
-            text: 'Kato.8 Studios operates with a high standard of confidentiality. All project details, business strategy, client relationships, and internal communications are confidential. Your NDA, signed before engagement, governs these obligations.',
+            text: 'Lantern Row Games operates with a high standard of confidentiality. All project details, business strategy, client relationships, and internal communications are confidential. Your NDA, signed before engagement, governs these obligations.',
           },
           {
             type: 'bullet',
@@ -145,7 +145,7 @@ export const HANDBOOKS = [
           },
           {
             type: 'bullet',
-            text: 'Urgent issues: escalate directly to your department lead, then to Terry Teng.',
+            text: 'Urgent issues: escalate directly to your department lead, then to Maren Sato.',
           },
           {
             type: 'bullet',
@@ -209,7 +209,7 @@ export const HANDBOOKS = [
           },
           {
             type: 'bullet',
-            text: 'If unresolved within 5 business days: escalate to Terry Teng in writing.',
+            text: 'If unresolved within 5 business days: escalate to Maren Sato in writing.',
           },
           {
             type: 'bullet',
@@ -251,7 +251,7 @@ export const HANDBOOKS = [
           },
           {
             type: 'bullet',
-            text: 'IP created during your engagement remains with Kato.8 Studios.',
+            text: 'IP created during your engagement remains with Lantern Row Games.',
           },
           {
             type: 'bullet',
@@ -278,11 +278,11 @@ export const HANDBOOKS = [
         content: [
           {
             type: 'para',
-            text: 'Kato.8 Studios is committed to providing a safe working environment for all team members, collaborators, and visitors. Workplace violence in any form is prohibited and will not be tolerated. This Workplace Violence Prevention Plan (WVPP) is established in compliance with California Labor Code §6401.9 (SB 553), effective July 1, 2024.',
+            text: 'Lantern Row Games is committed to providing a safe working environment for all team members, collaborators, and visitors. Workplace violence in any form is prohibited and will not be tolerated. This Workplace Violence Prevention Plan (WVPP) is established in compliance with California Labor Code §6401.9 (SB 553), effective July 1, 2024.',
           },
           {
             type: 'para',
-            text: 'Terry Teng, Founder & CEO, is responsible for the implementation and enforcement of this plan. All team members are expected to participate in maintaining a violence-free workplace and to report any incidents or threats promptly.',
+            text: 'Maren Sato, Founder & CEO, is responsible for the implementation and enforcement of this plan. All team members are expected to participate in maintaining a violence-free workplace and to report any incidents or threats promptly.',
           },
         ],
       },
@@ -322,7 +322,7 @@ export const HANDBOOKS = [
         content: [
           {
             type: 'para',
-            text: 'Kato.8 Studios conducts ongoing assessment of potential workplace violence risk factors. All team members are encouraged to contribute to this process.',
+            text: 'Lantern Row Games conducts ongoing assessment of potential workplace violence risk factors. All team members are encouraged to contribute to this process.',
           },
           {
             type: 'bullet',
@@ -342,7 +342,7 @@ export const HANDBOOKS = [
           },
           {
             type: 'bullet',
-            text: 'Input from all team members encouraged — report concerns to your lead or directly to Terry Teng.',
+            text: 'Input from all team members encouraged — report concerns to your lead or directly to Maren Sato.',
           },
         ],
       },
@@ -360,7 +360,7 @@ export const HANDBOOKS = [
           },
           {
             type: 'bullet',
-            text: 'Report to: your department lead, Terry Teng (terryt@kato8studios.com), or via a written report submitted to HR.',
+            text: 'Report to: your department lead, Maren Sato (maren.sato@lanternrow.example), or via a written report submitted to HR.',
           },
           {
             type: 'bullet',
@@ -398,7 +398,7 @@ export const HANDBOOKS = [
           },
           {
             type: 'bullet',
-            text: 'After ensuring safety, contact Terry Teng or your department lead.',
+            text: 'After ensuring safety, contact Maren Sato or your department lead.',
           },
           {
             type: 'bullet',
@@ -428,7 +428,7 @@ export const HANDBOOKS = [
           },
           {
             type: 'bullet',
-            text: 'Investigation led by Terry Teng or designated HR representative.',
+            text: 'Investigation led by Maren Sato or designated HR representative.',
           },
           {
             type: 'bullet',
@@ -488,7 +488,7 @@ export const HANDBOOKS = [
         content: [
           {
             type: 'para',
-            text: 'Kato.8 Studios maintains a secure incident log for all workplace violence reports and events, as required by California Labor Code §6401.9.',
+            text: 'Lantern Row Games maintains a secure incident log for all workplace violence reports and events, as required by California Labor Code §6401.9.',
           },
           {
             type: 'bullet',
@@ -526,7 +526,7 @@ export const HANDBOOKS = [
           },
           {
             type: 'bullet',
-            text: 'Employee Assistance Program (EAP): contact Terry Teng for referral.',
+            text: 'Employee Assistance Program (EAP): contact Maren Sato for referral.',
           },
           {
             type: 'bullet',
@@ -565,11 +565,11 @@ export const HANDBOOKS = [
         content: [
           {
             type: 'para',
-            text: 'Kato.8 Studios ("Studio," "we," "our") is committed to protecting the privacy of our collaborators, contractors, and team members. This Privacy Notice describes how we collect, use, and protect personal information in compliance with the California Consumer Privacy Act (CCPA) as amended by the California Privacy Rights Act (CPRA).',
+            text: 'Lantern Row Games ("Studio," "we," "our") is committed to protecting the privacy of our collaborators, contractors, and team members. This Privacy Notice describes how we collect, use, and protect personal information in compliance with the California Consumer Privacy Act (CCPA) as amended by the California Privacy Rights Act (CPRA).',
           },
           {
             type: 'para',
-            text: 'This notice applies to all current and former Kato.8 Studios collaborators, contractors, interns, and applicants who are California residents.',
+            text: 'This notice applies to all current and former Lantern Row Games collaborators, contractors, interns, and applicants who are California residents.',
           },
         ],
       },
@@ -769,7 +769,7 @@ export const HANDBOOKS = [
           },
           {
             type: 'bullet',
-            text: 'Email: terryt@kato8studios.com with subject "Privacy Request — [Your Name]".',
+            text: 'Email: maren.sato@lanternrow.example with subject "Privacy Request — [Your Name]".',
           },
           {
             type: 'bullet',
@@ -789,7 +789,7 @@ export const HANDBOOKS = [
           },
           {
             type: 'bullet',
-            text: 'For questions: contact Terry Teng at terryt@kato8studios.com.',
+            text: 'For questions: contact Maren Sato at maren.sato@lanternrow.example.',
           },
         ],
       },

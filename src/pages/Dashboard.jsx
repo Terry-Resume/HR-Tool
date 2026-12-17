@@ -1,118 +1,86 @@
-import { TEAM, COMPLIANCE_ITEMS, INTEGRATIONS, OPEN_ROLES } from '../data/studioData.js'
-import { PageHeader, PageContent, Card, CardHeader, MetricCard, Grid, Avatar, Tag, Button, EATrigger, StatusBadge } from '../components/UI.jsx'
-import { getTeamRoster } from '../data/profiles.js'
+import { useCollection } from '../../studio/react.jsx'
+import { STUDIO, gameName } from '../../studio/index.js'
+import { COMPLIANCE_ITEMS } from '../data/studioData.js'
+import { PageHeader, PageContent, Card, CardHeader, MetricCard, Grid, Avatar, Tag, Button, StatusBadge } from '../components/UI.jsx'
 import styles from './Pages.module.css'
 
 const AVATAR_COLORS = ['purple', 'teal', 'amber', 'coral', 'blue', 'purple', 'teal', 'amber']
+const nice = d => (d ? new Date(`${d}T12:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'No date')
 
 export default function Dashboard({ onNavigate }) {
-  const team = getTeamRoster(TEAM).filter(member => member.status !== 'former')
-  const urgentCompliance = COMPLIANCE_ITEMS.filter(i => !i.done && i.priority === 'critical').length
-  const highCompliance = COMPLIANCE_ITEMS.filter(i => !i.done && i.priority === 'high').length
-  const internCount = team.filter(t => t.type === 'intern').length
-  const revenueCount = team.filter(t => t.type === 'revenue-share').length
+  const [people] = useCollection('people')
+  const [openings] = useCollection('openings')
+  const [applications] = useCollection('applications')
+  const [signing] = useCollection('signing')
+  const [actions] = useCollection('actions')
+  const [{ projects }] = useCollection('workspace')
 
-  const PRIORITY_TASKS = [
-    { dot: 'red', text: 'CA SB 553 handbook update — Workplace Violence Prevention Plan', meta: 'Due May 6' },
-    { dot: 'red', text: 'IP Assignment — 2 pending signatures', meta: 'Overdue' },
-    { dot: 'amber', text: 'Revenue Share Agreements — verify all 33 members signed', meta: 'This week' },
-    { dot: 'amber', text: 'NDA renewal — expires June 1', meta: 'Jun 1' },
-    { dot: 'amber', text: '2D Animator — actively hiring for Art dept', meta: 'Open role' },
-    { dot: 'purple', text: 'Discord #hr-ops channel + EA webhook', meta: 'Setup needed' },
-  ]
+  const team = people.filter(p => p.status !== 'former')
+  const interns = team.filter(p => p.type === 'intern').length
+  const open = COMPLIANCE_ITEMS.filter(i => !i.done && ['critical', 'high'].includes(i.priority))
+  const pending = signing.filter(d => d.status === 'pending')
+  const inPlay = applications.filter(a => !['Hired', 'Passed'].includes(a.stage)).length
+  const today = new Date().toISOString().slice(0, 10)
+  const next = actions.filter(a => a.status !== 'done').sort((a, b) => (a.dueDate || '9').localeCompare(b.dueDate || '9')).slice(0, 6)
+
+  // Who has more sprint points than time, according to Projects.
+  const stretched = Object.values(projects).flatMap(p => {
+    const sprint = p.sprints.find(s => s.status === 'active')
+    if (!sprint) return []
+    return p.members.map(m => ({ id: m.id, name: m.name, project: p.id, capacity: m.capacity, points: Object.values(p.tickets).filter(t => t.sprintId === sprint.id && t.assignee === m.id && t.status !== 'done').reduce((n, t) => n + t.points, 0) })).filter(m => m.points > m.capacity)
+  }).sort((a, b) => b.points / b.capacity - a.points / a.capacity)
 
   return (
     <>
-      <PageHeader
-        title="Dashboard"
-        subtitle="Kato.8 Studios · Revenue share team · Mission Hills, CA"
-        actions={
-          <>
-            <Tag color="green">{team.length} members</Tag>
-            <Button variant="primary" size="sm" onClick={() => onNavigate('people')}>+ Add member</Button>
-          </>
-        }
-      />
+      <PageHeader title={`${team.length} people, three games`} subtitle={`${STUDIO.name}, ${STUDIO.location}`} actions={<Button variant="primary" size="sm" onClick={() => onNavigate('people')}>Add person</Button>} />
       <PageContent>
-
-        {/* EA Banner */}
-        <div className={styles.eaBanner}>
-          <div className={styles.eaBannerIcon}>◈</div>
-          <div className={styles.eaBannerText}>
-            <div className={styles.eaBannerTitle}>Executive Assistant — {urgentCompliance + 2} critical items need attention today</div>
-            <div className={styles.eaBannerSub}>2 overdue IP signatures · CA SB 553 handbook update due May 6 · NDA renewal in 30 days</div>
-          </div>
-          <div className={styles.eaBannerActions}>
-            <Button variant="default" size="sm" onClick={() => onNavigate('compliance')}>View tasks</Button>
-            <Button variant="default" size="sm" onClick={() => onNavigate('ea')}>Ask EA</Button>
-          </div>
-        </div>
-
-        {/* Metrics */}
         <Grid cols={4}>
-          <MetricCard label="Team members" value={team.length} delta={`${revenueCount} rev share · ${internCount} interns`} deltaType="up" />
-          <MetricCard label="Open roles" value={OPEN_ROLES.length} delta="2D Animator · Art dept" deltaType="warn" />
-          <MetricCard label="Compliance issues" value={urgentCompliance + highCompliance} delta={`${urgentCompliance} critical`} deltaType="warn" />
-          <MetricCard label="Documents in DocuSign" value="4" delta="2 pending sigs" deltaType="warn" />
+          <MetricCard label="Team members" value={team.length} delta={`${team.length - interns} revenue share, ${interns} interns`} deltaType="up" />
+          <MetricCard label="Open roles" value={openings.length} delta={`${inPlay} in the pipeline`} deltaType="up" />
+          <MetricCard label="Compliance items open" value={open.length} delta={`${open.filter(i => i.priority === 'critical').length} critical`} deltaType="warn" />
+          <MetricCard label="Waiting for signature" value={pending.length} delta={pending[0] ? pending[0].recipientName : 'All signed'} deltaType={pending.length ? 'warn' : 'up'} />
         </Grid>
-
         <Grid cols={2}>
-          {/* Priority tasks */}
           <Card>
-            <CardHeader title="Priority tasks" action="View all →" onAction={() => onNavigate('compliance')} />
-            <div className={styles.taskList}>
-              {PRIORITY_TASKS.map((t, i) => (
-                <div key={i} className={styles.taskRow}>
-                  <div className={`${styles.taskDot} ${styles['dot-' + t.dot]}`} />
-                  <span className={styles.taskText}>{t.text}</span>
-                  <span className={styles.taskMeta}>{t.meta}</span>
-                </div>
-              ))}
-            </div>
-          </Card>
-
-          {/* Team */}
-          <Card>
-            <CardHeader title="Team activity" action="View all →" onAction={() => onNavigate('people')} />
+            <CardHeader title="Over capacity this sprint" />
+            {stretched.length === 0 && <p>Everyone’s sprint load fits their time.</p>}
             <div className={styles.personList}>
-              {team.slice(0, 8).map((m, i) => (
-                <div key={m.id} className={styles.personRow}>
-                  <Avatar initials={m.initials} color={AVATAR_COLORS[i % AVATAR_COLORS.length]} />
-                  <div className={styles.personInfo}>
-                    <div className={styles.personName}>{m.name}</div>
-                    <div className={styles.personRole}>{m.role}</div>
-                  </div>
-                  <StatusBadge status={m.status} />
+              {stretched.slice(0, 6).map((m, i) => (
+                <div key={m.project + m.id} className={styles.personRow}>
+                  <Avatar initials={m.name.split(' ').map(w => w[0]).slice(0, 2).join('')} color={AVATAR_COLORS[i]} />
+                  <div className={styles.personInfo}><div className={styles.personName}>{m.name}</div><div className={styles.personRole}>{gameName(m.project)}</div></div>
+                  <Tag color="amber">{m.points} points, time for {m.capacity}</Tag>
                 </div>
               ))}
-              {team.length > 8 && (
-                <div
-                  style={{ fontSize:12, color:'var(--k8-accent)', cursor:'pointer', paddingTop:6, textAlign:'center' }}
-                  onClick={() => onNavigate('people')}
-                >
-                  +{team.length - 8} more members →
-                </div>
-              )}
             </div>
+            <p className={styles.hireEmpty}>From sprint plans in Projects.</p>
+          </Card>
+          <Card>
+            <CardHeader title="Next action items" />
+            <div className={styles.taskList}>
+              {next.map(a => (
+                <div key={a.id} className={styles.taskRow}>
+                  <div className={`${styles.taskDot} ${styles[a.priority === 'urgent' ? 'dot-red' : a.priority === 'decision' ? 'dot-amber' : 'dot-purple']}`} />
+                  <span className={styles.taskText}>{a.task}</span>
+                  <span className={styles.taskMeta}>{a.dueDate && a.dueDate < today ? 'Overdue' : nice(a.dueDate)}</span>
+                </div>
+              ))}
+            </div>
+            <p className={styles.hireEmpty}>From Assistant.</p>
           </Card>
         </Grid>
-
-        {/* Integrations status */}
         <Card>
-          <CardHeader title="Integration status" action="Manage →" onAction={() => onNavigate('integrations')} />
-          <div className={styles.intGrid}>
-            {INTEGRATIONS.map(int => (
-              <div key={int.id} className={styles.intRow} onClick={() => onNavigate('integrations')}>
-                <div className={styles.intDot} style={{ background: int.status === 'active' ? 'var(--k8-teal)' : 'var(--k8-amber)' }} />
-                <span className={styles.intName}>{int.name}</span>
-                <Tag color={int.status === 'active' ? 'green' : 'amber'}>
-                  {int.status === 'active' ? 'Live' : 'Setup needed'}
-                </Tag>
+          <CardHeader title="Team" action="See everyone" onAction={() => onNavigate('people')} />
+          <div className={styles.personGrid}>
+            {team.slice(0, 9).map((m, i) => (
+              <div key={m.id} className={styles.personRow}>
+                <Avatar initials={m.initials} color={AVATAR_COLORS[i % 8]} />
+                <div className={styles.personInfo}><div className={styles.personName}>{m.name}</div><div className={styles.personRole}>{m.role}</div></div>
+                <StatusBadge status={m.status} />
               </div>
             ))}
           </div>
         </Card>
-
       </PageContent>
     </>
   )

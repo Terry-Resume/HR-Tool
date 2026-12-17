@@ -1,10 +1,11 @@
 import { useState } from 'react'
+import { apiFetch } from '../../studio/react.jsx'
 import { COMPLIANCE_ITEMS } from '../data/studioData.js'
 import { PageHeader, PageContent, MetricCard, Grid, Tag, Button } from '../components/UI.jsx'
 import styles from './Pages.module.css'
 
 const SECTIONS = [
-  { id: 'employment', label: 'Employment law & classification', icon: '⚖️' },
+  { id: 'employment', label: 'Employment law & classification' },
   { id: 'docs',       label: 'Documents & signatures',          icon: '📋' },
   { id: 'safety',     label: 'Workplace safety (CA)',           icon: '🛡️' },
   { id: 'privacy',    label: 'Data privacy & CCPA',             icon: '🔒' },
@@ -14,18 +15,11 @@ const SECTIONS = [
 const PRIORITY_COLOR  = { critical: 'red', high: 'amber', medium: 'default', done: 'green' }
 const PRIORITY_STRIPE = { critical: 'var(--k8-danger)', high: 'var(--k8-amber)', medium: 'var(--border-medium)', done: 'var(--k8-teal)' }
 
-const EA_PROMPTS = {
-  'c-001': 'Draft the CA SB 553 workplace violence prevention section for Kato.8 Studios employee handbook',
-  'c-002': 'Help me write a CA SB 1162 pay transparency policy for Kato.8 Studios revenue share agreements',
-  'c-006': 'Help me send the 2 pending IP Assignment Agreements via DocuSign for Kato.8 Studios',
-  'c-007': 'Check that all Kato.8 Studios revenue share agreements are signed in DocuSign',
-  'c-008': 'Help me renew the Kato.8 Studios NDA template before June 1',
-  'c-009': 'Audit NDA status for all 33 Kato.8 Studios team members in DocuSign',
-  'c-011': 'Create an IIPP document for Kato.8 Studios in compliance with California regulations',
-  'c-014': 'Draft a CCPA privacy notice for Kato.8 Studios collaborators',
-  'c-017': 'Audit the revenue share percentages documented for each Kato.8 Studios team member',
-  'c-018': 'Review the revenue definition clause in Kato.8 Studios revenue share agreements',
-  'c-020': 'Draft an offboarding clause for the Kato.8 Studios revenue share agreements',
+/** Sends a compliance item to Assistant as an urgent action. */
+function FollowUp({ title }) {
+  const [added, setAdded] = useState(false)
+  const add = async () => { if ((await apiFetch('/api/actions', { method: 'POST', body: JSON.stringify({ task: title, priority: 'urgent' }) })).ok) setAdded(true) }
+  return <button className={styles.compAction} onClick={add} disabled={added}>{added ? 'Added to Assistant' : 'Add to Assistant'}</button>
 }
 
 export default function Compliance() {
@@ -53,7 +47,7 @@ export default function Compliance() {
       <PageHeader
         title="Compliance"
         subtitle="California HR compliance · Revenue share studio"
-        actions={<Button variant="primary" size="sm">Export report</Button>}
+        actions={<Button variant="primary" size="sm" onClick={() => window.print()}>Print report</Button>}
       />
       <PageContent>
         {/* Score cards */}
@@ -106,7 +100,6 @@ export default function Compliance() {
               {/* Section header */}
               <div className={styles.compSecHeader} onClick={() => toggleSec(sec.id)}>
                 <div className={styles.compSecHeaderLeft}>
-                  <span className={styles.compSecIcon}>{sec.icon}</span>
                   <span className={styles.compSecLabel}>{sec.label}</span>
                   {hasCrit && <span className={styles.compUrgentPill}>Critical</span>}
                 </div>
@@ -146,9 +139,7 @@ export default function Compliance() {
                               Due: {item.due}
                             </span>
                           )}
-                          {EA_PROMPTS[item.id] && !checked[item.id] && (
-                            <span className={styles.compAction}>◈ Draft with EA →</span>
-                          )}
+                          {!checked[item.id] && <FollowUp title={item.title} />}
                         </div>
                       </div>
                     </div>

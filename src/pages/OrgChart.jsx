@@ -1,6 +1,8 @@
 import { useState } from 'react'
-import { ORG, TEAM, TEAMS } from '../data/studioData.js'
-import { PageHeader, PageContent, Card, Avatar, Tag, Button } from '../components/UI.jsx'
+import { TEAMS } from '../data/studioData.js'
+import { orgFor } from '../../studio/index.js'
+import { useCollection } from '../../studio/react.jsx'
+import { PageHeader, PageContent, Card, Avatar, Button } from '../components/UI.jsx'
 import ProfileModal from '../components/ProfileModal.jsx'
 import { getTeamRoster } from '../data/profiles.js'
 import styles from './Pages.module.css'
@@ -15,15 +17,15 @@ const COLOR_MAP = {
   vacant:      { bg:'var(--bg-secondary)', name:'var(--text-secondary)', role:'var(--text-tertiary)', border:'var(--border-medium)', dashed:true },
 }
 const DEPT_LABELS = { executive:'Executive', design:'Design', engineering:'Engineering', art:'Art', uiux:'UI/UX', audio:'Audio', vacant:'Vacant' }
-const TEAM_COLORS_CSS = { studio:'var(--k8-accent)', 'last-light':'var(--k8-teal)', corebound:'var(--k8-blue)', 'big-boss-cleanup':'var(--k8-amber)' }
+const TEAM_COLORS_CSS = { studio:'var(--k8-accent)', 'ember-coast':'var(--k8-teal)', deepwell:'var(--k8-blue)', 'closing-shift':'var(--k8-amber)' }
 const AVATAR_COLORS = ['purple','teal','amber','coral','blue','purple','teal','amber']
 
 const VERTICALS = [
   { id:'studio',           label:'Overall Studio',    icon:'◈', accent:'var(--k8-accent)', desc:'Full org — all departments and teams' },
   { id:'social',           label:'Social Media',      icon:'📣', accent:'#E1306C',         desc:'Marketing, social media & brand' },
-  { id:'last-light',       label:'Last Light',        icon:'◐', accent:'var(--k8-teal)',   desc:'Last Light project team' },
-  { id:'corebound',        label:'Corebound',         icon:'◉', accent:'var(--k8-blue)',   desc:'Corebound project team' },
-  { id:'big-boss-cleanup', label:'Big Boss Cleanup',  icon:'◎', accent:'var(--k8-amber)',  desc:'Big Boss Cleanup project team' },
+  { id:'ember-coast',       label:'Ember Coast',        icon:'◐', accent:'var(--k8-teal)',   desc:'Ember Coast project team' },
+  { id:'deepwell',        label:'Deepwell',         icon:'◉', accent:'var(--k8-blue)',   desc:'Deepwell project team' },
+  { id:'closing-shift', label:'Closing Shift',  icon:'◎', accent:'var(--k8-amber)',  desc:'Closing Shift project team' },
 ]
 
 // ─── Social / marketing vertical members ─────────────────────────────────────
@@ -216,9 +218,10 @@ export default function OrgChart() {
   const [vertical, setVertical]     = useState('studio')
   const [deptView,  setDeptView]    = useState('dept')
   const [profileMember, setProfileMember] = useState(null)
-  const roster = getTeamRoster(TEAM)
+  useCollection('people')
+  const roster = getTeamRoster()
   const activeRoster = roster.filter(member => member.status !== 'former')
-  const orgTree = pruneOrgTree(ORG, new Set(activeRoster.map(member => member.id)))
+  const orgTree = pruneOrgTree(orgFor(activeRoster), new Set(activeRoster.map(member => member.id)))
 
   const openProfile = node => {
     if (!node || node.vacant) return
@@ -242,8 +245,8 @@ export default function OrgChart() {
       )}
       <PageHeader
         title="Org Chart"
-        subtitle="Kato.8 Studios · 6 departments · 4 project teams · 39 active members"
-        actions={<Button variant="primary" size="sm">+ Add role</Button>}
+        subtitle="Lantern Row Games · 6 departments · 4 project teams · 39 active members"
+        actions={<Button variant="primary" size="sm" onClick={() => { window.location.hash = '/hiring' }}>Open a role</Button>}
       />
       <PageContent>
 
@@ -339,14 +342,14 @@ export default function OrgChart() {
           {vertical === 'social' && (
             <>
               <div style={{ background:'#FFF0F5', border:'0.5px solid #FECDD3', borderRadius:8, padding:'10px 14px', marginBottom:16, fontSize:12, color:'#9F1239' }}>
-                <strong>Social Media & Marketing</strong> — This vertical covers brand, content, and social operations. Aaron Rodriguez leads marketing strategy; Tessa Lee's UI/UX team handles social media execution and content publishing.
+                <strong>Social media and marketing.</strong> Brand, content and publishing across all three games. Their posts are planned in Social.
               </div>
               <VerticalTeamView memberIds={SOCIAL_IDS} accent="#E1306C" onPersonClick={openProfile} roster={activeRoster} />
             </>
           )}
 
           {/* Project team verticals */}
-          {['last-light','corebound','big-boss-cleanup'].includes(vertical) && (
+          {['ember-coast','deepwell','closing-shift'].includes(vertical) && (
             <>
               {(() => {
                 const t = TEAMS.find(t => t.id === vertical)

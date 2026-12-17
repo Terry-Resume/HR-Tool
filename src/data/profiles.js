@@ -1,76 +1,23 @@
-const KEY = 'k8-profiles'
-const REVIEWS_KEY = 'k8-membership-reviews'
+// The roster is the shared `people` collection, so edits made here reach every app.
+import { read, uid, write } from '../../studio/index.js'
 
-export function loadProfiles() {
-  try { return JSON.parse(localStorage.getItem(KEY) || '{}') }
-  catch { return {} }
-}
-
-function loadReviews() {
-  try { return JSON.parse(localStorage.getItem(REVIEWS_KEY) || '{}') }
-  catch { return {} }
-}
+export const getTeamRoster = () => read('people').map(p => ({ ...p, memberStatus: p.status }))
+export const getProfile = id => read('people').find(p => p.id === id) ?? {}
 
 export function saveProfile(id, data) {
-  const all = loadProfiles()
-  all[id] = { ...all[id], ...data }
-  localStorage.setItem(KEY, JSON.stringify(all))
+  const before = getProfile(id)
+  const status = data.isCurrent === false ? 'former' : data.memberStatus ?? data.status ?? before.status
+  const note = status === 'former' && before.status !== 'former' ? `${before.name} left the studio` : data.role && data.role !== before.role ? `${before.name} is now ${data.role}` : `Updated ${before.name}’s profile`
+  write('people', all => all.map(p => (p.id === id ? { ...p, ...data, id, status } : p)), note)
 }
 
-export function getProfile(id) {
-  return loadProfiles()[id] || {}
-}
-
-export function getTeamRoster(team) {
-  const profiles = loadProfiles()
-  const reviews = loadReviews()
-  return team.map(member => {
-    const saved = profiles[member.id]
-    if (!saved) return member
-    const fingerprint = JSON.stringify([member.status, saved.isCurrent ?? null, saved.memberStatus ?? null])
-    const confirmedCurrent = reviews[member.id]?.decision === 'current' &&
-      reviews[member.id]?.fingerprint === fingerprint
-    if (confirmedCurrent) {
-      const status = member.status === 'former' ? 'active' : member.status
-      return { ...member, ...saved, status, memberStatus: status, isCurrent: true }
-    }
-    return {
-      ...member,
-      ...saved,
-      status: saved.memberStatus ?? saved.status ?? member.status,
-    }
-  })
-}
-
-export function getMembershipDiscrepancies(team) {
-  const profiles = loadProfiles()
-  return team.flatMap(member => {
-    const saved = profiles[member.id]
-    if (!saved) return []
-
-    const rosterSaysCurrent = member.status !== 'former'
-    const profileSaysCurrent = typeof saved.isCurrent === 'boolean'
-      ? saved.isCurrent
-      : saved.memberStatus
-        ? saved.memberStatus !== 'former'
-        : undefined
-    if (profileSaysCurrent === undefined || profileSaysCurrent === rosterSaysCurrent) return []
-
-    return [{
-      member,
-      fingerprint: JSON.stringify([member.status, saved.isCurrent ?? null, saved.memberStatus ?? null]),
-      rosterSaysCurrent,
-      profileSaysCurrent,
-    }]
-  })
-}
-
-export function getMembershipReview(memberId) {
-  return loadReviews()[memberId] || null
-}
-
-export function saveMembershipReview(memberId, review) {
-  const reviews = loadReviews()
-  reviews[memberId] = review
-  localStorage.setItem(REVIEWS_KEY, JSON.stringify(reviews))
+export function addPerson(person) {
+  const name = person.name.trim()
+  const parts = name.split(/\s+/)
+  const next = {
+    type: 'revenue-share', status: 'active', location: 'Remote', timezone: 'PST', capacity: 5, email: `${name.toLowerCase().replace(/[^a-z]+/g, '.')}@lanternrow.example`,
+    ...person, id: uid('p'), name, initials: (parts[0][0] + (parts.length > 1 ? parts.at(-1)[0] : '')).toUpperCase(), joinedInDemo: true,
+  }
+  write('people', all => [...all, next], `${name} joined as ${next.role}`)
+  return next
 }

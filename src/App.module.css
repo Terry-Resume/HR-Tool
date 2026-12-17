@@ -1,6 +1,6 @@
 .app {
   display: flex;
-  height: 100vh;
+  height: 100%;
   overflow: hidden;
   background: var(--bg-tertiary);
 }
@@ -11,3 +11,5 @@
   flex-direction: column;
   overflow: hidden;
 }
+
+@media (max-width: 720px) { .app { flex-direction: column; } }

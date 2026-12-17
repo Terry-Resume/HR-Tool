@@ -1,97 +1,33 @@
-# Kato.8 Studios — HR Command Center
+# People
 
-Internal HR platform for Kato.8 Studios. Built for a revenue-share team operating out of Mission Hills, CA.
+**Live: [terry-resume.github.io/HR-Tool](https://terry-resume.github.io/HR-Tool/)**
 
-## Stack
+People operations for a small studio: roster, org chart, hiring, onboarding, agreements and a California compliance checklist.
 
-- **React 18** + **Vite** — fast, modular frontend
-- **React Router** — client-side navigation
-- **CSS Modules** — scoped styling, zero runtime
-- **No external UI library** — custom design system matching the studio aesthetic
+Built with React and Vite. All people, games and numbers are fictional.
 
-## Features
+## What it shares
 
-| Module | Description |
-|--------|-------------|
-| Dashboard | Metrics, priority tasks, EA agent banner, integration status |
-| People | Team roster, revenue share status, department filtering |
-| Org Chart | Full studio org with open roles flagged |
-| Documents | Vault of all templates and signed agreements |
-| Compliance | 20-item CA compliance checklist, filterable, trackable |
-| Hiring | Open roles pipeline (Notion-based, no ATS subscription) |
-| Onboarding | Phase-by-phase workflow with EA triggers, progress tracking |
-| Integrations | Setup guide for DocuSign, Google Drive, Discord, Notion, EA Agent |
-| EA Agent | Quick commands and automated workflow status |
+- Open roles are listed in Job search, and applications arrive back here
+- Hiring someone adds them to their game in Projects and to the Calendar guest list
+- Signed agreements are filed in Documents
 
-### Membership review and offboarding
+Agreements use sample wording and are not real contracts.
 
-The People page prompts for confirmation when a saved profile's current/former
-flag conflicts with the roster. Confirming that someone is still with the studio
-does not edit their profile; confirming that they have left opens the profile
-editor, archives them as a former member, and retains their information in the
-former-members view.
+## How the apps share data
 
-The offboarding checklist tracks human confirmation of access removal for
-GitHub, Discord, Google Drive, Google Calendar/events, and other studio tools.
-It does not revoke access itself. Administrators must remove accounts and
-permissions directly in each service. Profile edits, review acknowledgements,
-and checklist state currently use browser local storage and are not shared
-between users or devices.
+This is one of twelve apps for Lantern Row Games, a fictional studio. They are all published under one address, so they share storage in the visitor’s browser. `studio/` answers `fetch('/api/…')` calls from that storage and tells every open tab when something changes. There is no server and no sign-in. Each visitor has their own copy of the data, and “Reset sample data” in the app menu restores the original.
 
-## Integrations
+Every repository carries the same `studio/` folder, so a change to it needs copying to the other eleven.
 
-| Service | Status | Purpose |
-|---------|--------|---------|
-| DocuSign | ✅ Active | Revenue Share, IP Assignment, NDA signing |
-| Google Drive | ✅ Active | HR document storage |
-| Google Calendar | ✅ Active | Scheduling, compliance deadlines |
-| Discord | 🔧 Setup needed | Team comms, #hr-ops notifications |
-| EA Agent | ✅ Active | AI automation across all modules |
-| Notion | 🔧 Setup needed | Hiring pipeline (replaces Greenhouse) |
+The other apps: [Projects](https://terry-resume.github.io/PM-Tool/), [Calendar](https://terry-resume.github.io/Calendar-Scheduler/), [Documents](https://terry-resume.github.io/Document-Repo/), [Assistant](https://terry-resume.github.io/Executive-Assistant/), [Job search](https://terry-resume.github.io/Job-Agent/), [Video](https://terry-resume.github.io/Video-Editor/), [Social](https://terry-resume.github.io/Social-Media-Dash/), [Finance](https://terry-resume.github.io/burnrate-finance/), [Analytics](https://terry-resume.github.io/prism-analytics/), [AI quality](https://terry-resume.github.io/PRD/), [Legal](https://terry-resume.github.io/Legal-Agent/).
 
-## Important notes
-
-- **Access control:** In-app Clerk sign-in has been removed. The internal Vercel project must have Deployment Protection enabled for **All Deployments** with Vercel Authentication before deploying. Vercel project protection is not configured by this repository. Do not attach a public production domain or deploy without that protection. Public signing/onboarding links must be hosted on a separate public project; this repository's token routes are not isolated from the internal app.
-- **No payroll module** — team is currently on revenue share only. Gusto/ADP integration will be added when transitioning to W-2 employees.
-- **No Greenhouse** — hiring pipeline runs through Notion at current team size (3 open roles).
-- **Primary comms: Discord** — all HR notifications route to Discord, not Slack.
-- **DocuSign documents already set up**: Revenue Share Agreement, IP Assignment, NDA, Offer Letter Template.
-
-## Getting started
+## Run it
 
 ```bash
 npm install
 npm run dev
-```
-
-Local development has no sign-in gate. Only run it on a trusted machine/network
-with local data, and do not expose the development server to the internet.
-
-## Build
-
-```bash
 npm run build
 ```
 
-Output goes to `dist/`. Deploy to Vercel, Netlify, or any static host.
-
-## Folder structure
-
-```
-src/
-  components/     # Shared UI components (Sidebar, UI primitives)
-  data/           # Studio data — team, compliance, integrations
-  pages/          # One file per module
-  App.jsx         # Root router
-  index.css       # Global styles + CSS variables
-```
-
-## EA Agent integration
-
-The EA agent connects via the Anthropic API. To wire up automated workflows:
-
-1. **DocuSign webhook** → `POST /api/ea/docusign-event` — fires when documents are signed
-2. **Discord webhook** → set `DISCORD_WEBHOOK_URL` env var for #hr-ops notifications
-3. **Google Drive** — already connected via MCP
-
-See `/src/pages/EAAgent.jsx` for the full list of EA workflows.
+Run on its own, an app works with its own copy of the sample data. Pushing to `main` publishes the site through GitHub Actions.

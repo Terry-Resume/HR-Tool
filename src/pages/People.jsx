@@ -1,21 +1,16 @@
 import { useState } from 'react'
-import { TEAM, TEAMS } from '../data/studioData.js'
+import { TEAMS } from '../data/studioData.js'
+import { useCollection } from '../../studio/react.jsx'
+import { addPerson } from '../data/profiles.js'
 import { PageHeader, PageContent, Card, Avatar, Tag, Button, StatusBadge } from '../components/UI.jsx'
 import ProfileModal from '../components/ProfileModal.jsx'
-import {
-  getMembershipDiscrepancies,
-  getMembershipReview,
-  getProfile,
-  getTeamRoster,
-  saveMembershipReview,
-  saveProfile,
-} from '../data/profiles.js'
+import { getProfile, getTeamRoster, saveProfile } from '../data/profiles.js'
 import styles from './Pages.module.css'
 
 const AVATAR_COLORS = ['purple', 'teal', 'amber', 'coral', 'blue', 'purple']
 const DEPT_COLORS  = { executive:'purple', design:'teal', engineering:'blue', art:'amber', uiux:'purple', audio:'coral' }
 const DEPT_LABELS  = { executive:'Executive', design:'Design', engineering:'Engineering', art:'Art', uiux:'UI/UX', audio:'Audio & Voice' }
-const TEAM_COLORS  = { studio:'purple', 'last-light':'teal', corebound:'blue', 'big-boss-cleanup':'amber' }
+const TEAM_COLORS  = { studio:'purple', 'ember-coast':'teal', deepwell:'blue', 'closing-shift':'amber' }
 const DEPTS = ['executive','design','engineering','art','uiux','audio']
 const ACCESS_AREAS = [
   { id:'github', label:'GitHub organizations and repositories' },
@@ -25,31 +20,6 @@ const ACCESS_AREAS = [
   { id:'other', label:'Other project, finance, and studio tools' },
 ]
 
-function MembershipReviewModal({ issue, onClose, onCurrent, onFormer }) {
-  return (
-    <div className={styles.modalOverlay} onClick={e => e.target === e.currentTarget && onClose()}>
-      <div className={styles.modal}>
-        <div className={styles.modalHeader}>
-          <div className={styles.modalTitle}>Confirm studio membership</div>
-          <button className={styles.modalClose} onClick={onClose} aria-label="Close">×</button>
-        </div>
-        <div className={styles.modalBody}>
-          <div style={{ fontSize:14, color:'var(--text-primary)', lineHeight:1.5 }}>
-            Is <strong>{issue.member.name}</strong> still with the studio?
-          </div>
-          <div style={{ fontSize:12, color:'var(--text-secondary)', lineHeight:1.6 }}>
-            The roster and saved profile disagree: roster says {issue.rosterSaysCurrent ? 'current member' : 'former member'}, while the profile says {issue.profileSaysCurrent ? 'current member' : 'former member'}.
-          </div>
-          <div className={styles.modalFooter}>
-            <button className={styles.btnCancel} onClick={onClose}>Decide later</button>
-            <button className={styles.btnSubmit} onClick={onCurrent}>Still here — keep information unchanged</button>
-            <button className={styles.btnSubmit} onClick={onFormer}>No — review and offboard</button>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
-}
 
 function AccessRemovalModal({ member, onClose, onToggle }) {
   const access = member.offboardingAccess || {}
@@ -161,11 +131,11 @@ export default function People() {
   const [rosterFilter, setRosterFilter] = useState('current')
   const [deptFilter, setDeptFilter] = useState('all')
   const [teamFilter, setTeamFilter] = useState('all')
-  const [team, setTeam] = useState(() => getTeamRoster(TEAM))
+  useCollection('people')
+  const team = getTeamRoster()
   const [showAdd, setShowAdd] = useState(false)
   const [profileTarget, setProfileTarget] = useState(null)
   const [offboardingMode, setOffboardingMode] = useState(false)
-  const [reviewTarget, setReviewTarget] = useState(null)
   const [offboardingTarget, setOffboardingTarget] = useState(null)
 
   const activeCount = team.filter(m => m.status !== 'former').length
@@ -178,22 +148,12 @@ export default function People() {
   })
   const internCount  = roster.filter(m => m.type === 'intern').length
   const revenueCount = roster.filter(m => m.type === 'revenue-share').length
-  const discrepancies = getMembershipDiscrepancies(TEAM).filter(issue =>
-    getMembershipReview(issue.member.id)?.fingerprint !== issue.fingerprint
-  )
-
-  const addMember = member => setTeam(p => [...p, member])
+  const addMember = addPerson
 
   const openProfile = (m, i) => setProfileTarget({ member: m, avatarIdx: i })
 
   const handleProfileSave = updated => {
     const archived = updated.isCurrent === false || updated.memberStatus === 'former' || updated.status === 'former'
-    const original = TEAM.find(member => member.id === updated.id)
-    saveMembershipReview(updated.id, {
-      fingerprint: JSON.stringify([original?.status, updated.isCurrent ?? null, updated.memberStatus ?? null]),
-      decision: archived ? 'former' : 'current',
-      reviewedAt: new Date().toISOString(),
-    })
     if (archived) {
       const existing = getProfile(updated.id)
       saveProfile(updated.id, {
@@ -205,10 +165,8 @@ export default function People() {
         offboardingAccess: existing.offboardingAccess || {},
       })
     }
-    const nextTeam = getTeamRoster(TEAM)
-    setTeam(nextTeam)
     if (archived) {
-      setOffboardingTarget(nextTeam.find(m => m.id === updated.id))
+      setOffboardingTarget(getTeamRoster().find(m => m.id === updated.id))
     }
     setProfileTarget(null)
     setOffboardingMode(false)
@@ -217,20 +175,7 @@ export default function People() {
   const startOffboarding = (member, avatarIdx = 0) => {
     setProfileTarget({ member, avatarIdx })
     setOffboardingMode(true)
-    setReviewTarget(null)
   }
-
-  const handleReviewCurrent = () => {
-    saveMembershipReview(reviewTarget.member.id, {
-      fingerprint: reviewTarget.fingerprint,
-      decision: 'current',
-      reviewedAt: new Date().toISOString(),
-    })
-    setTeam(getTeamRoster(TEAM))
-    setReviewTarget(null)
-  }
-
-  const handleReviewFormer = () => startOffboarding(reviewTarget.member)
 
   const toggleAccessRemoval = (member, areaId, removed) => {
     const current = getProfile(member.id)
@@ -241,7 +186,6 @@ export default function People() {
     saveProfile(member.id, { offboardingAccess: access })
     const updatedMember = { ...member, offboardingAccess: access }
     setOffboardingTarget(updatedMember)
-    setTeam(getTeamRoster(TEAM))
   }
 
   const openAccessChecklist = member => {
@@ -280,25 +224,6 @@ export default function People() {
         actions={<Button variant="primary" size="sm" onClick={() => setShowAdd(true)}>+ Add member</Button>}
       />
       <PageContent>
-        {discrepancies.length > 0 && (
-          <Card style={{ border:'1px solid var(--k8-amber)' }}>
-            <div style={{ fontSize:14, fontWeight:600, color:'var(--text-primary)', marginBottom:6 }}>
-              Membership needs review ({discrepancies.length})
-            </div>
-            <div style={{ fontSize:12, color:'var(--text-secondary)', marginBottom:10 }}>
-              Saved profile and roster status disagree. Confirm each person before changing their record.
-            </div>
-            {discrepancies.map(issue => (
-              <div key={issue.member.id} className={styles.taskRow}>
-                <span className={styles.taskText}>{issue.member.name}</span>
-                <span className={styles.taskMeta}>
-                  Roster: {issue.rosterSaysCurrent ? 'current' : 'former'} · Profile: {issue.profileSaysCurrent ? 'current' : 'former'}
-                </span>
-                <button className={styles.btnSubmit} onClick={() => setReviewTarget(issue)}>Review</button>
-              </div>
-            ))}
-          </Card>
-        )}
 
         <div className={styles.tabBar}>
           <button className={`${styles.tab} ${rosterFilter==='current'?styles.tabActive:''}`} onClick={() => setRosterFilter('current')}>
@@ -391,14 +316,6 @@ export default function People() {
           offboardingMode={offboardingMode}
           onClose={() => { setProfileTarget(null); setOffboardingMode(false) }}
           onSave={handleProfileSave}
-        />
-      )}
-      {reviewTarget && (
-        <MembershipReviewModal
-          issue={reviewTarget}
-          onClose={() => setReviewTarget(null)}
-          onCurrent={handleReviewCurrent}
-          onFormer={handleReviewFormer}
         />
       )}
       {offboardingTarget && (

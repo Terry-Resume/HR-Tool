@@ -50,7 +50,7 @@ export default function Handbooks() {
     <>
       <PageHeader
         title="HR Handbooks"
-        subtitle="CA-compliant policies for Kato.8 Studios · Revenue share studio"
+        subtitle="CA-compliant policies for Lantern Row Games · Revenue share studio"
         actions={
           <>
             <Button variant="default" size="sm" onClick={handlePrint}>Print / Save PDF</Button>
@@ -90,7 +90,7 @@ export default function Handbooks() {
               <div>
                 <div className={styles.hbDocTitle}>{active.title}</div>
                 <div className={styles.hbDocSub}>{active.subtitle}</div>
-                <div className={styles.hbDocMeta}>Kato.8 Studios · Last updated: {active.lastUpdated} · terryt@kato8studios.com</div>
+                <div className={styles.hbDocMeta}>Lantern Row Games · Last updated: {active.lastUpdated} · maren.sato@lanternrow.example</div>
               </div>
               <div className={styles.hbDocActions}>
                 <Tag color={HANDBOOK_META[active.id]?.color || 'default'}>
@@ -140,8 +140,8 @@ export default function Handbooks() {
             </div>
 
             <div className={styles.hbDocFooter}>
-              <div>Kato.8 Studios · {active.title} · Effective {active.lastUpdated}</div>
-              <div>Questions: terryt@kato8studios.com</div>
+              <div>Lantern Row Games · {active.title} · Effective {active.lastUpdated}</div>
+              <div>Questions: maren.sato@lanternrow.example</div>
             </div>
           </Card>
         )}

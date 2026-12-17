@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { apiFetch } from '../../studio/react.jsx'
 import styles from './UI.module.css'
 
 export function PageHeader({ title, subtitle, actions }) {
@@ -76,14 +78,17 @@ export function StatusBadge({ status }) {
   return <Tag color={cfg.color}>{cfg.label}</Tag>
 }
 
-export function EATrigger({ label, prompt }) {
+/** Hands a follow-up to Assistant as an action item. */
+export function EATrigger({ task }) {
+  const [added, setAdded] = useState(false)
+  const add = async () => {
+    const res = await apiFetch('/api/actions', { method: 'POST', body: JSON.stringify({ task }) })
+    if (res.ok) setAdded(true)
+  }
   return (
     <div className={styles.eaTrigger}>
-      <span className={styles.eaIcon}>◈</span>
-      <span className={styles.eaText}>{label}</span>
-      <button className={styles.eaBtn} onClick={() => console.log('EA prompt:', prompt)}>
-        Run ↗
-      </button>
+      <span className={styles.eaText}>{task}</span>
+      <button className={styles.eaBtn} onClick={add} disabled={added}>{added ? 'Added to Assistant' : 'Add to Assistant'}</button>
     </div>
   )
 }
