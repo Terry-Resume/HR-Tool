@@ -299,7 +299,7 @@ export default function Signing() {
       )}
       <PageHeader
         title="Document Signing"
-        subtitle={`${counts.pending} awaiting signature, ${counts.signed} signed`}
+        subtitle={`${counts.pending} awaiting signature, ${counts.signed} signed. Agreements use sample wording for this demo and are not real contracts or legal templates.`}
         actions={
           <Button variant="primary" size="sm" onClick={() => setShowCreate(true)}>
             + Create Document
